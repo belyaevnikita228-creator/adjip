@@ -271,6 +271,7 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 #asSel{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);padding:0 10px;font:inherit;margin-bottom:6px}
 #asBar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:linear-gradient(135deg,#f0a43a,#e5662f);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(229,102,47,.4);white-space:nowrap}
 #asBar.hidden{display:none}#asBar button{border:0;border-radius:999px;background:rgba(255,255,255,.25);color:#fff;font:inherit;padding:6px 10px;cursor:pointer}
+.pi-row{display:grid;gap:6px;padding:11px 0;border-top:1px solid var(--rule)}.pi-row:first-child{border-top:0}.pi-row .pn{font-size:14.5px}.pi-row .pv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);align-items:baseline}.pi-row .pv b{color:var(--ink);font-variant-numeric:tabular-nums}.pi-row .pv .pct{margin-left:auto;font-weight:700;font-size:15px}
 #l_msg{min-height:0;font-weight:600;color:#ffe08a;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.4)}
 .scroll{overflow-x:auto}
 table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
@@ -589,7 +590,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=34;
+const APPV=35;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -695,7 +696,7 @@ let tpKey=null;
 function setView(v){view=v;for(const b of document.querySelectorAll('#drawer [data-v]'))b.setAttribute('aria-current',b.dataset.v===v||(v==='tp'&&b.dataset.v==='pf'));
   $('v-pf').classList.toggle('hidden',v!=='pf');$('v-plan').classList.toggle('hidden',v!=='plan');$('v-tp').classList.toggle('hidden',v!=='tp');$('v-pdt').classList.toggle('hidden',v!=='pdt');$('v-price').classList.toggle('hidden',v!=='price');$('v-pdz').classList.toggle('hidden',v!=='pdz');
   for(const b of document.querySelectorAll('#tabs [data-t=pf],#tabs [data-t=plan],#tabs [data-t=pdt],#tabs [data-t=pdz]'))b.setAttribute('aria-current',b.dataset.t===v||(v==='tp'&&b.dataset.t==='pf'&&(ME||!tpSub||true)));
-  const sub=v==='tp'?!(ME&&!tpSub):(v==='pdt'&&!!pdtKey&&!ME)||(v==='pdz'&&!!pdzKey);$('backBtn').classList.toggle('hidden',!sub);$('menuBtn').classList.toggle('hidden',sub);render();window.scrollTo(0,0)}
+  const sub=v==='tp'?!(ME&&!tpSub):(v==='pdt'&&((!!pdtKey&&!ME)||!!pdtPt))||(v==='pdz'&&!!pdzKey);$('backBtn').classList.toggle('hidden',!sub);$('menuBtn').classList.toggle('hidden',sub);render();window.scrollTo(0,0)}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;if(t==='more')drawer(true);else if(location.hash==='#'+t)route();else location.hash=t};
 const TH='tp-theme';
 const thRes=t=>t==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;
@@ -711,7 +712,7 @@ $('tseg').onclick=e=>{const b=e.target.closest('button[data-th]');if(b)thApply(b
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((localStorage.getItem(TH)||'dark')==='auto')thSet('auto')});
 thSet((()=>{try{return localStorage.getItem(TH)||'dark'}catch(e){return 'dark'}})());
 let tpSub=null;
-function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){pdtKey=ps[1]||null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
+function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){pdtKey=ps[1]||null;pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
 window.addEventListener('hashchange',route);
 $('backBtn').onclick=()=>{if(history.length>1)history.back();else location.hash='pf'};
 for(const b of document.querySelectorAll('#drawer [data-v]'))b.onclick=()=>{drawer(false);if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
@@ -887,15 +888,15 @@ function renderCtr(r,x,k){
   <div class="sec"><h2>Точки · ${took.length}</h2><div class="glass">${took.map(o=>rowBtn(x,o.c,o.s,`<span class="chips">${Object.entries(o.cats).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([g])=>`<span class="cp">${esc(g)}</span>`).join('')}</span>`)).join('')||'<p class="of" style="padding:12px 0">Нет отгрузок по этому контракту</p>'}</div></div>
   ${no.length?`<div class="sec"><details class="pk glass"><summary><span class="ln"><span><b>Не взяли ${esc(k)}</b></span><em class="pct low">${no.length}</em></span></summary><div>${no.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')}</div></details></div>`:''}`;
 }
-function renderClient(r,x,cn){
+function renderClient(r,x,cn,el='tpBody',pre=''){
   const C=(x.d||{})[cn];$('ttl').textContent=cname(cn);$('sub').textContent=short(x.a)+' · '+ym(ymOf(r));
-  if(!C){$('tpBody').innerHTML='<p class="empty">Нет данных по этой точке.</p>';return}
+  if(!C){$(el).innerHTML=pre+'<p class="empty">Нет данных по этой точке.</p>';return}
   const ks=Object.entries(C).map(([k,K])=>{let s=0,q=0,n=0;for(const G of Object.values(K))for(const o of Object.values(G)){s+=o[1];q+=o[0];n++}return {k,K,s,q,n}}).sort((a,b)=>b.s-a.s);
   const tot=x.cls&&x.cls[cn]!=null?x.cls[cn]:ks.reduce((a,o)=>a+o.s,0);const n=ks.reduce((a,o)=>a+o.n,0),q=ks.reduce((a,o)=>a+o.q,0);
   // что этот ТП продаёт другим, а эта точка не берёт
   const sold={};for(const D of Object.values(x.d))for(const [k,K] of Object.entries(D))for(const [g,G] of Object.entries(K))if(Object.values(G).some(o=>o[1]>0))(sold[k]||(sold[k]=new Set())).add(g);
   const miss=Object.entries(sold).map(([k,S])=>[k,[...S].filter(g=>!(C[k]&&C[k][g]&&Object.values(C[k][g]).some(o=>o[1]>0)))]).filter(([,a])=>a.length);
-  $('tpBody').innerHTML=`<div class="dash"><div class="card w4"><span class="hello">Отгружено за месяц</span><div class="huge">${esc(money(tot))}</div><div class="kv"><div><span>Контрактов</span><b>${ks.filter(o=>o.s>0).length}</b></div><div><span>Позиций</span><b>${n}</b></div><div><span>Штук</span><b>${fmt(q)}</b></div></div></div></div>
+  $(el).innerHTML=pre+`<div class="dash"><div class="card w4"><span class="hello">Отгружено за месяц</span><div class="huge">${esc(money(tot))}</div><div class="kv"><div><span>Контрактов</span><b>${ks.filter(o=>o.s>0).length}</b></div><div><span>Позиций</span><b>${n}</b></div><div><span>Штук</span><b>${fmt(q)}</b></div></div></div></div>
   ${ks.map(o=>`<div class="sec"><h2 class="ch2"><span>${esc(o.k)}</span><span class="of">${esc(money(o.s))}</span></h2><div class="glass">${Object.entries(o.K).sort((a,b)=>Object.values(b[1]).reduce((s,z)=>s+z[1],0)-Object.values(a[1]).reduce((s,z)=>s+z[1],0)).map(([g,G])=>
     `<div class="grp"><div class="gh"><b>${esc(g)}</b><span class="of">${esc(money(Object.values(G).reduce((s,z)=>s+z[1],0)))}</span></div>${Object.entries(G).sort((a,b)=>b[1][1]-a[1][1]).map(([it,z])=>`<div class="itm"><span>${esc(it)}${z[2]?` <span class="of">· ${esc(z[2])}</span>`:''}</span><span class="iq">${fmt(z[0])} шт</span><span class="is">${esc(money(z[1]))}</span></div>`).join('')}</div>`).join('')}</div></div>`).join('')}
   ${miss.length?`<div class="sec"><h2>Не берёт</h2><div class="card">${miss.map(([k,a])=>`<div><b>${esc(k)}</b><div class="chips">${a.map(g=>`<span class="cp no">${esc(g)}</span>`).join('')}</div></div>`).join('')}<p class="note" style="margin:0">Пакеты, которые этот ТП отгружает другим точкам, а сюда нет.</p></div></div>`:''}`;
@@ -914,12 +915,32 @@ function pdtCalc(t,r){                             // по ТП: строки т
   const all=rows.concat(extra);const P1=rows.reduce((a,o)=>a+o.p,0),F1=all.reduce((a,o)=>a+o.f,0);
   return {t,x,rows,extra,P1,F1,k,w,cp:P1*k,fc:w&&w.done?F1/w.done*w.tot:null,zero:rows.filter(o=>o.p>0&&o.f<=0).length,on:rows.filter(o=>o.p>0&&o.f>=o.cp).length};
 }
+function pdtPrice(it,cn){                          // цена за штуку для «≈ шт»: из прайса по каналу ТП
+  const P=prices.slice().sort((a,b)=>b.at-a.at)[0];if(!P)return 0;const n=nrm(it).replace(/\s*,\s*$/,'');
+  const row=P.items.find(i=>nrm(i[3])===n);if(!row)return 0;const ci=/хорека/i.test(cn||'')?P.cols.findIndex(c=>/хорека/i.test(c)):P.cols.findIndex(c=>/бц/i.test(c));return row[4+(ci<0?0:ci)]||0}
+function renderPdtPoint(c,r,m){
+  const o=c.rows.find(z=>z.n===pdtPt);if(!o){$('pdtBody').innerHTML='<p class="empty">Точка не найдена.</p>';return}
+  $('ttl').textContent=cname(o.n);$('sub').textContent=short(c.x?c.x.a:c.t.k)+' · ПДТ · '+c.t.cn+' · '+ym(m);
+  const tabs=`<div class="seg" id="pdtTab" role="group" aria-label="Что показать" style="margin:14px 0 4px"><button type="button" data-t="plan" aria-pressed="${pdtTab==='plan'}">План на ${MONTHS[+m.slice(5)-1]}</button><button type="button" data-t="fact" aria-pressed="${pdtTab==='fact'}">Факт</button></div>`;
+  if(pdtTab==='fact'){if(c.x&&o.c){renderClient(r,c.x,o.c,'pdtBody',tabs);$('ttl').textContent=cname(o.n)}else $('pdtBody').innerHTML=tabs+'<p class="empty">Отгрузок в этом месяце ещё нет.</p>';return}
+  // факт по позициям из свежего отчёта 1С (только контракты этого плана)
+  const F={};const C=c.x&&o.c?(c.x.d||{})[o.c]||{}:{};for(const ct of c.t.c)for(const G of Object.values(C[ct]||{}))for(const [it,z] of Object.entries(G)){const k=nrm(it);const y=F[k]||(F[k]={n:it,q:0,s:0});y.q+=z[0];y.s+=z[1]}
+  const used=new Set();const its=((c.t.it||{})[o.n]||[]).map(([n,p])=>{const k=nrm(n);const y=F[k];if(y)used.add(k);const f=y?y.s:0,q=y?y.q:0;
+    const pr=y&&y.q?y.s/y.q:pdtPrice(n,c.x?teamOf(c.x.a):'');return {n,p,f,q,pc:p>0?f/p*100:null,pq:pr?p/pr:null,cp:p*c.k}}).sort((a,b)=>b.p-a.p);
+  const ext=Object.entries(F).filter(([k,y])=>!used.has(k)&&y.s>0).map(([,y])=>y).sort((a,b)=>b.s-a.s);
+  const pc=o.p?o.f/o.p*100:0;const taken=its.filter(z=>z.f>0).length;
+  const row=z=>`<div class="pi-row"><div class="pn">${esc(z.n)}</div><div class="pv"><span>План <b>${esc(tg(z.p))}</b>${z.pq?` <span class="of">≈ ${fmt(z.pq)} шт</span>`:''}</span><span>Факт <b class="${z.f>0?'':'pct low'}">${z.f>0?esc(tg(z.f))+` <span class="of">${fmt(z.q)} шт</span>`:'не взяли'}</b></span>${z.pc!=null?`<span class="pct ${tone(z.cp?z.f/z.cp*100:null)}">${Math.round(z.pc)}%</span>`:''}</div>${barH(z.f,z.p,c.k)}</div>`;
+  $('pdtBody').innerHTML=tabs+`<div class="dash"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">План на ${MONTHS[+m.slice(5)-1]} · ${esc(c.t.cn)}</span><div class="huge">${esc(tg(o.f))}</div><div class="of">из ${esc(tg(o.p))}</div></div>${ring(pc,{size:104,c:TC[tone(o.cp?o.f/o.cp*100:null)],txt:Math.round(pc)+'%',sub:'плана'})}</div>${barH(o.f,o.p,c.k)}
+    <div class="kv"><div><span>Тек. план</span><b>${esc(tg(o.cp))}</b></div>${o.fc!=null?`<div><span>Прогноз</span><b>${esc(tg(o.fc))}</b></div>`:''}<div><span>Позиций в плане</span><b>${its.length}</b></div><div><span>Взяли</span><b class="pct ${taken<its.length?'mid':'hi'}">${taken} из ${its.length}</b></div></div></div></div>
+    ${its.length?`<div class="sec"><h2>Позиции по плану</h2><div class="glass">${its.map(row).join('')}</div><p class="note">План по позициям — из вашего файла «План ${MONTHS[+m.slice(5)-1]}», факт — из свежего отчёта 1С по контракту ${esc(c.t.cn)}. «≈ шт» — план в штуках по цене отгрузки${c.x?'':''} или по прайсу.</p></div>`:'<p class="empty">Для этой точки план по позициям не расписан (новая точка).</p>'}
+    ${ext.length?`<div class="sec"><h2>Взяли сверх плана</h2><div class="glass">${ext.map(y=>`<div class="itm"><span>${esc(y.n)}</span><span class="iq">${fmt(y.q)} шт</span><span class="is">${esc(tg(y.s))}</span></div>`).join('')}</div></div>`:''}`;
+}
 function pdtRow(o,k){const tn=o.p>0?tone(o.cp>0?o.f/o.cp*100:null):'';
-  return `<button type="button" class="pd-row" ${o.c?`data-cl="${esc(o.c)}"`:'disabled'}><span class="pn">${esc(cname(o.n))}${o.nw&&!o.extra?' <span class="cp">новая</span>':''}${o.extra?' <span class="cp">нет в плане</span>':''}</span>
+  return `<button type="button" class="pd-row" ${o.extra?(o.c?`data-cl="${esc(o.c)}"`:'disabled'):`data-pp="${esc(o.n)}"`}><span class="pn">${esc(cname(o.n))}${o.nw&&!o.extra?' <span class="cp">новая</span>':''}${o.extra?' <span class="cp">нет в плане</span>':''}</span>
    ${o.pc!=null?`<span class="pc ${tn}" style="font-size:17px">${Math.round(o.pc)}%</span>`:'<span></span>'}
    <span class="sm"><span>План <b>${o.p?esc(money(o.p)):'—'}</b></span><span>Факт <b>${esc(money(o.f))}</b></span>${o.fc!=null?`<span>Прогноз <b>${esc(money(o.fc))}</b>${o.p?` <b class="pct ${tone(o.fc/o.p*100)}">${Math.round(o.fc/o.p*100)}%</b>`:''}</span>`:''}</span>
    ${o.p?barH(o.f,o.p,k):''}</button>`}
-let pdtKey=null,pdtSort='p';
+let pdtKey=null,pdtSort='p',pdtPt=null,pdtTab='plan';
 function renderPDT(){
   if(view!=='pdt')return;const r=cur;const m=r?ymOf(r):'';const P=pdtOf(m);
   $('ttl').textContent=pdtKey?'':'ПДТ';$('sub').textContent='План на '+(m?MONTHS[+m.slice(5)-1]:'месяц')+' точечно'+(r&&r.r1c?' · факт из 1С от '+new Date(r.r1c.at).toLocaleDateString('ru-RU'):'');
@@ -932,6 +953,7 @@ function renderPDT(){
       <p class="note">План по точкам из ваших файлов «План декабрь 2026». Факт по каждой точке берётся из свежего отчёта 1С, только по указанному контракту. Прогноз = факт ÷ отработанные дни × рабочие дни месяца. Белая черта на полосе — текущий план на сегодня.</p>`;
     return}
   const c=cs.find(z=>z.t.k===pdtKey);if(!c){$('pdtBody').innerHTML='<p class="empty">Нет плана для этого ТП.</p>';return}
+  if(pdtPt){renderPdtPoint(c,r,m);return}
   $('ttl').textContent=short(c.x?c.x.a:c.t.k);$('sub').textContent='ПДТ · '+c.t.cn+' · '+ym(m);
   const pc=c.P1?c.F1/c.P1*100:0;
   const srt={p:(a,b)=>b.p-a.p,f:(a,b)=>b.f-a.f,pc:(a,b)=>(a.pc??1e9)-(b.pc??1e9)}[pdtSort];
@@ -1178,6 +1200,8 @@ $('tpBody').addEventListener('click',e=>{const base='tp/'+encodeURIComponent(tpK
 $('tpBody').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ctr]')){e.preventDefault();e.target.click()}});
 $('pdtBody').addEventListener('click',e=>{const a=e.target.closest('[data-pdt]');if(a){location.hash='pdt/'+encodeURIComponent(a.dataset.pdt);return}
   const s=e.target.closest('#pdtSort button');if(s){pdtSort=s.dataset.s;renderPDT();return}
+  const pt=e.target.closest('[data-pp]');if(pt&&pdtKey){pdtTab='plan';location.hash='pdt/'+encodeURIComponent(pdtKey)+'/p/'+encodeURIComponent(pt.dataset.pp);return}
+  const tb=e.target.closest('#pdtTab button');if(tb){pdtTab=tb.dataset.t;renderPDT();return}
   const b=e.target.closest('[data-cl]');if(b&&pdtKey)location.hash='tp/'+encodeURIComponent(pdtKey)+'/k/'+encodeURIComponent(b.dataset.cl)});
 $('priceBody').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(c){prCol=+c.dataset.col;renderPrice();return}
   const t=e.target.closest('[data-ctr]');if(t){prCtr=t.dataset.ctr;renderPrice();return}
