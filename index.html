@@ -73,12 +73,15 @@ header select option{color:#14161a}
 .vb .col.mid{background:linear-gradient(180deg,#ffd68a,var(--amber));box-shadow:0 0 14px rgba(255,192,77,.4)}
 .vb em{font-style:normal;font-size:10.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .vb small{font-size:10px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vb .cw{width:min(14px,70%);position:relative;display:flex;align-items:flex-end}.vb .cw .col{width:100%}.vb .cw .gh{position:absolute;left:0;right:0;bottom:0;border-radius:8px;opacity:.3;box-shadow:none}
+.vb i.fp{font-style:normal;font-size:9.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .vb .goal{position:absolute;left:0;right:0;border-top:1px dashed var(--goal);pointer-events:none}
 .vb .goal span{position:absolute;right:0;top:-15px;font-size:10px;color:var(--mute)}
 .lines{display:grid;gap:10px}
 .ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:13px;align-items:center}
-.ln .track{grid-column:1/3;height:5px}
+.ln .track,.ln .bar{grid-column:1/3;height:6px}
 .ln em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;font-size:13px}
+.ln .fcl{grid-column:1/3;color:var(--mute);font-size:11.5px}.ln .fcl b{font-weight:650}.ln .fcl b:not(.pct){color:var(--ink2)}
 .ln small{color:var(--mute);font-size:11.5px;grid-column:1/3}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--mute)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -134,6 +137,7 @@ footer{padding:10px 0 20px}
 .bar>i.low{background:linear-gradient(90deg,#ff8f6b,var(--red));box-shadow:0 0 10px rgba(255,107,107,.35)}
 .bar>i.hi{background:linear-gradient(90deg,#3dc9dc,var(--ok));box-shadow:0 0 10px rgba(61,220,151,.35)}
 .bar>i.mid{background:linear-gradient(90deg,var(--org),var(--amber));box-shadow:0 0 10px rgba(255,170,60,.35)}
+.bar>i{position:relative}.bar>i.fc{position:absolute;left:0;top:0;opacity:.32;box-shadow:none}
 .bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.75;border-radius:1px}
 .sm{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 14px}
 .sm b{color:var(--ink);font-weight:600}
@@ -590,7 +594,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=35;
+const APPV=36;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -745,11 +749,11 @@ function visible(r){const all=r.agents;const m=all.filter(x=>teamOf(x.a));return
 /* ---------- visual helpers (dashboard) ---------- */
 let gid=0;
 const TC={low:['#ff8f6b','#ff6b6b'],hi:['#3dc9dc','#3ddc97'],mid:['#ff9a3d','#ffc04d'],'':['#4f8bff','#8b6cff']};
-function ring(pct,{size=104,sw=10,c=TC[''],txt='',sub=''}={}){
-  const id='rg'+(++gid),h=size/2,r=(size-sw)/2,C=2*Math.PI*r,f=Math.max(0,Math.min(pct||0,100))/100;
+function ring(pct,{size=104,sw=10,c=TC[''],txt='',sub='',fc=null}={}){
+  const id='rg'+(++gid),h=size/2,r=(size-sw)/2,C=2*Math.PI*r,f=Math.max(0,Math.min(pct||0,100))/100,ff=fc!=null?Math.max(0,Math.min(fc,100))/100:0;
   const arc=cls=>`<circle class="${cls}" cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-f)).toFixed(2)}"${cls==='glow'?` filter="url(#${id}f)" opacity=".55"`:''}/>`;
   return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(txt+' '+sub)}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><filter id="${id}f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${sw*.45}"/></filter></defs>
-  <circle cx="${h}" cy="${h}" r="${r}" fill="none" style="stroke:var(--ringbg)" stroke-width="${sw}"/>${f>0?`<g transform="rotate(-90 ${h} ${h})">${arc('glow')}${arc('arc')}</g>`:''}
+  <circle cx="${h}" cy="${h}" r="${r}" fill="none" style="stroke:var(--ringbg)" stroke-width="${sw}"/>${ff>f?`<g transform="rotate(-90 ${h} ${h})"><circle cx="${h}" cy="${h}" r="${r}" fill="none" stroke="url(#${id})" stroke-width="${sw}" stroke-linecap="round" opacity=".3" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-ff)).toFixed(2)}"/></g>`:''}${f>0?`<g transform="rotate(-90 ${h} ${h})">${arc('glow')}${arc('arc')}</g>`:''}
   <text x="${h}" y="${sub?h-size*.05:h}" text-anchor="middle" dominant-baseline="central" font-size="${(size*(txt.length>4?.19:.23)).toFixed(1)}" font-weight="750">${esc(txt)}</text>${sub?`<text x="${h}" y="${h+size*.16}" text-anchor="middle" dominant-baseline="central" font-size="${(size*.1).toFixed(1)}" style="fill:var(--mute)">${esc(sub)}</text>`:''}</svg>`;
 }
 function spark(pts){                               // плавная линия по месяцам, последняя точка — прогноз (пунктир)
@@ -770,8 +774,8 @@ function spark(pts){                               // плавная линия 
 }
 function vbars(items,goal){                        // столбики % выполнения по ТП
   if(!items.length)return '';
-  const sc=Math.max(110,...items.map(i=>i.pct||0)),PH=100;
-  return `<div class="vb">${goal?`<div class="goal" style="bottom:${(17+goal/sc*PH).toFixed(0)}px"><span>темп ${Math.round(goal)}%</span></div>`:''}${items.map(i=>`<button type="button" data-a="${esc(i.a)}" aria-label="${esc(i.l+' '+Math.round(i.pct)+'%')}"><em class="pct ${i.t}">${Math.round(i.pct)}%</em><span class="col ${i.t}" style="height:${Math.max(i.pct/sc*PH,3).toFixed(0)}px"></span><small>${esc(i.l)}</small></button>`).join('')}</div>`;
+  const sc=Math.max(110,...items.map(i=>Math.max(i.pct||0,i.fp||0))),PH=100,hh=v=>Math.max(v/sc*PH,3).toFixed(0);
+  return `<div class="vb">${goal?`<div class="goal" style="bottom:${(17+goal/sc*PH).toFixed(0)}px"><span>темп ${Math.round(goal)}%</span></div>`:''}${items.map(i=>`<button type="button" data-a="${esc(i.a)}" aria-label="${esc(i.l+' '+Math.round(i.pct)+'%'+(i.fp!=null?', прогноз '+Math.round(i.fp)+'%':''))}">${i.fp!=null?`<i class="fp">→${Math.round(i.fp)}%</i>`:''}<em class="pct ${i.t}">${Math.round(i.pct)}%</em><span class="cw" style="height:${hh(Math.max(i.pct,i.fp||0))}px">${i.fp!=null?`<span class="gh col ${i.t}" style="height:100%"></span>`:''}<span class="col ${i.t}" style="height:${hh(i.pct)}px"></span></span><small>${esc(i.l)}</small></button>`).join('')}</div>`;
 }
 const sname=list=>{const f=list.map(a=>short(a).split(' ')[0]);return list.map((a,i)=>f.filter(x=>x===f[i]).length>1?(short(a).split(' ')[1]||f[i]):f[i])};
 function greet(){const h=new Date().getHours();return h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}
@@ -789,15 +793,15 @@ function dash(r,ag,cs,G,tot){
     <div><div class="of">${nf?'План на месяц':'Факт за месяц'}</div><div class="huge">${esc(money(nf?G.P1:G.F1))}${!nf&&G.P1?` <small>из ${esc(money(G.P1))}</small>`:''}</div></div>
     ${pts.length>1?spark(pts)+`<div class="legend"><span><i style="background:#7ea6ff"></i>факт по месяцам, млн ₸</span>${dyn?'<span><i style="background:#ff9a3d"></i>прогноз на конец месяца</span>':''}</div>`:''}
     <div class="kv">${w?`<div><span>Рабочих дней</span><b>${Math.min(w.done,w.tot)} из ${w.tot}</b></div>`:''}<div><span>ТП</span><b>${ag.length}</b></div>${r.has&&r.has.c&&!nf?`<div><span>АКБ</span><b>${fmt(tot.c)}</b></div>`:''}${r.has&&r.has.v&&!nf?`<div><span>Объём</span><b>${fmt(tot.v)} л</b></div>`:''}</div></div>`);
-  if(pct!=null)C.push(`<div class="card"><h3>Выполнение плана</h3><div style="display:grid;place-items:center">${ring(pct,{size:112,txt:Math.round(pct)+'%',sub:'месяца'})}</div><div class="kv"><div><span>Факт</span><b>${esc(money(G.F1))}</b></div><div><span>План</span><b>${esc(money(G.P1))}</b></div></div></div>`);
+  if(pct!=null)C.push(`<div class="card"><h3>Выполнение плана</h3><div style="display:grid;place-items:center">${ring(pct,{size:112,txt:Math.round(pct)+'%',sub:'месяца',fc:dp})}</div><div class="kv"><div><span>Факт</span><b>${esc(money(G.F1))}</b></div><div><span>План</span><b>${esc(money(G.P1))}</b></div>${dp!=null&&G.k<1?`<div><span>Прогноз</span><b class="pct ${tone(dp)}">${Math.round(dp)}%</b></div>`:''}</div></div>`);
   if(cpct!=null)C.push(`<div class="card"><h3>Текущий план</h3><div style="display:grid;place-items:center">${ring(cpct,{size:112,c:TC[tone(cpct)]||TC.mid,txt:Math.round(cpct)+'%',sub:'на сегодня'})}</div><div class="kv"><div><span>Тек. план</span><b>${esc(money(G.cp))}</b></div><div><span>${gap<0?'Отставание':'Опережение'}</span><b class="pct ${gap<0?'low':'hi'}">${esc(money(Math.abs(gap)))}</b></div></div></div>`);
   if(dyn!=null)C.push(`<div class="card"><h3>Прогноз</h3><div class="of">на конец месяца</div><div class="big">${esc(money(dyn))}</div>${dp!=null?`<div class="track"><i class="${tone(dp)}" style="width:${Math.min(dp,100).toFixed(1)}%"></i></div><div class="kv"><div><span>от плана</span><b class="pct ${tone(dp)}">${Math.round(dp)}%</b></div>${diff!=null?`<div><span>к прошлому месяцу</span><b class="pct ${diff<0?'low':'hi'}">${diff>0?'+':''}${diff.toFixed(1).replace('.',',')}%</b></div>`:''}</div>`:''}</div>`);
   if(perDay!=null)C.push(`<div class="card"><h3>План на день</h3><div class="of">чтобы закрыть план</div><div class="big">${esc(money(perDay))}</div><div class="kv"><div><span>Осталось дней</span><b>${G.rem}</b></div><div><span>Осталось продать</span><b>${esc(money(Math.max(G.P1-(nf?0:G.F1),0)))}</b></div></div></div>`);
   const it=ag.map((x,i)=>({x,c:cs[i]})).filter(o=>o.c.plan>0&&!nf).sort((a,b)=>b.c.pct-a.c.pct);
   const nm=sname(it.map(o=>o.x.a));
-  if(it.length)C.push(`<div class="card w4"><h3>Выполнение плана по ТП <span>нажмите на столбик</span></h3>${vbars(it.map((o,i)=>({a:o.x.a,l:nm[i],pct:o.c.pct,t:tone(o.c.cpct)})),w&&w.done<w.tot?w.done/w.tot*100:null)}<div class="legend"><span><i style="background:var(--ok)"></i>выше темпа</span><span><i style="background:var(--amber)"></i>чуть ниже</span><span><i style="background:var(--red)"></i>отстаёт больше 10%</span></div></div>`);
+  if(it.length)C.push(`<div class="card w4"><h3>Выполнение плана по ТП <span>нажмите на столбик</span></h3>${vbars(it.map((o,i)=>({a:o.x.a,l:nm[i],pct:o.c.pct,fp:o.c.k>0&&o.c.k<1?o.c.pct/o.c.k:null,t:tone(o.c.cpct)})),w&&w.done<w.tot?w.done/w.tot*100:null)}<div class="legend"><span><i style="background:var(--ok)"></i>выше темпа</span><span><i style="background:var(--amber)"></i>чуть ниже</span><span><i style="background:var(--red)"></i>отстаёт больше 10%</span>${G.k<1?'<span><i style="background:var(--blue);opacity:.35"></i>прогноз (→ %)</span>':''}</div></div>`);
   if(G.sv&&!nf){const s=G.sv;const ks=Object.keys(s.p).filter(k=>s.p[k]>0).sort((a,b)=>s.p[b]-s.p[a]);
-    C.push(`<div class="card w4"><h3>Контракты <span>% плана месяца</span></h3><div class="lines">${ks.map(k=>{const f=s.f[k]||0,p=s.p[k],q=f/p*100,cq=G.k?q/G.k:q;return `<div class="ln"><span><b>${esc(k)}</b> <span class="of">${esc(money(f))} из ${esc(money(p))}</span></span><em class="pct ${tone(cq)}">${q.toFixed(1).replace('.',',')}%</em><span class="track"><i class="${tone(cq)}" style="width:${Math.min(q,100).toFixed(1)}%"></i></span></div>`}).join('')}</div></div>`)}
+    C.push(`<div class="card w4"><h3>Контракты <span>% плана месяца${G.k<1?' · прозрачная полоса — прогноз':''}</span></h3><div class="lines">${ks.map(k=>{const f=s.f[k]||0,p=s.p[k],q=f/p*100,cq=G.k?q/G.k:q,fc=fcst(f,G.k);return `<div class="ln"><span><b>${esc(k)}</b> <span class="of">${esc(money(f))} из ${esc(money(p))}</span></span><em class="pct ${tone(cq)}">${q.toFixed(1).replace('.',',')}%</em>${barH(f,p,G.k)}${fc!=null?`<span class="fcl">Прогноз <b>${esc(money(fc))}</b> · <b class="pct ${tone(fc/p*100)}">${(fc/p*100).toFixed(1).replace('.',',')}%</b></span>`:''}</div>`}).join('')}</div></div>`)}
   return C.join('');
 }
 
@@ -838,15 +842,16 @@ function calc(r,x){                               // все показатели
     fc:w&&w.done&&w.done<w.tot?fact/w.done*w.tot:null,perDay:plan>0&&rem>0?Math.max(plan-fact,0)/rem:null};
 }
 const tone=v=>v==null?'':v<90?'low':v>=100?'hi':'mid';
-function barH(fact,plan,k){if(!(plan>0))return '';const f=Math.max(Math.min(fact/plan*100,100),0);return `<div class="bar"><i class="${fact<plan*k*0.9?'low':fact>=plan*k?'hi':'mid'}" style="width:${f.toFixed(1)}%"></i>${k<1?`<b style="left:${(k*100).toFixed(1)}%" title="Текущий план"></b>`:''}</div>`}
+const fcst=(fact,k)=>k>0&&k<1&&fact>0?fact/k:null;   // прогноз на конец месяца = факт / доля отработанных дней
+function barH(fact,plan,k){if(!(plan>0))return '';const f=Math.max(Math.min(fact/plan*100,100),0),cl=fact<plan*k*0.9?'low':fact>=plan*k?'hi':'mid',fc=fcst(fact,k);return `<div class="bar">${fc!=null?`<i class="fc ${cl}" style="width:${Math.min(fc/plan*100,100).toFixed(1)}%" title="Прогноз"></i>`:''}<i class="${cl}" style="width:${f.toFixed(1)}%"></i>${k<1?`<b style="left:${(k*100).toFixed(1)}%" title="Текущий план"></b>`:''}</div>`}
 function tpCard(x,r){
   const c=calc(r,x);const ch=teamOf(x.a);
   return `<button type="button" class="tpc" data-a="${esc(x.a)}">
     <span class="info"><span><span class="nm">${esc(short(x.a))}</span>${ch?`<span class="ch">${esc(ch)}</span>`:''}</span>
     ${r.nofact?`<span><span class="of">План на месяц</span> <span class="big">${esc(money(c.plan))}</span></span>`:`<span><span class="big">${esc(money(c.fact))}</span>${c.plan?` <span class="of">из ${esc(money(c.plan))}</span>`:''}</span>`}</span>
-    ${c.pct!=null&&!r.nofact?ring(c.pct,{size:64,sw:7,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%'}):'<span></span>'}
+    ${c.pct!=null&&!r.nofact?ring(c.pct,{size:64,sw:7,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',fc:c.k>0&&c.k<1?c.pct/c.k:null}):'<span></span>'}
     ${r.nofact?'':barH(c.fact,c.plan,c.k)}
-    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан: впишите его в карточке ТП</span>')}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}</span>
+    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан: впишите его в карточке ТП</span>')}${c.plan&&!r.nofact&&fcst(c.fact,c.k)!=null?`<span>Прогноз <b class="pct ${tone(c.cpct)}">${esc(money(fcst(c.fact,c.k)))} · ${Math.round(c.cpct)}%</b></span>`:''}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}</span>
   </button>`;
 }
 function cCard(k,pl,fa,ak,prevF,c,r){             // карточка контракта, как строка в книге
