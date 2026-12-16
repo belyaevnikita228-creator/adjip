@@ -187,7 +187,8 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .pn small{display:block;color:var(--mute);font-weight:400;font-size:11.5px;margin-top:2px}.is small{display:block;font-size:11px;font-weight:500}
 .pzd{padding:4px 0 10px}#pzF{flex-wrap:wrap}
 .prtop{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:5;display:grid;gap:8px;padding:12px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
-#prQ,#pzQ{min-height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--card);padding:0 14px;color:var(--ink);backdrop-filter:blur(12px)}
+.pd-row[hidden]{display:none!important}
+#prQ,#pzQ,#pdQ{min-height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--card);padding:0 14px;color:var(--ink);backdrop-filter:blur(12px)}
 .prcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.prcols button{padding:0 4px;font-size:12.5px;line-height:1.15}.prcols small{display:block;font-size:11px;opacity:.85;font-weight:500}
 .chipsr{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chipb{flex:none;border:1px solid var(--rule);background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink2)}
@@ -593,7 +594,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=38;
+const APPV=39;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -715,7 +716,7 @@ $('tseg').onclick=e=>{const b=e.target.closest('button[data-th]');if(b)thApply(b
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((localStorage.getItem(TH)||'dark')==='auto')thSet('auto')});
 thSet((()=>{try{return localStorage.getItem(TH)||'dark'}catch(e){return 'dark'}})());
 let tpSub=null;
-function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){pdtKey=ps[1]||null;pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
+function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){{const nk=ps[1]||null;if(nk!==pdtKey)pdtQ='';pdtKey=nk}pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
 window.addEventListener('hashchange',route);
 $('backBtn').onclick=()=>{if(history.length>1)history.back();else location.hash='pf'};
 for(const b of document.querySelectorAll('#drawer [data-v]'))b.onclick=()=>{drawer(false);if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
@@ -944,7 +945,8 @@ function pdtRow(o,k){const tn=o.p>0?tone(o.cp>0?o.f/o.cp*100:null):'';
    ${o.pc!=null?`<span class="pc ${tn}" style="font-size:17px">${Math.round(o.pc)}%</span>`:'<span></span>'}
    <span class="sm"><span>План <b>${o.p?esc(money(o.p)):'—'}</b></span><span>Факт <b>${esc(money(o.f))}</b></span>${o.fc!=null?`<span>Прогноз <b>${esc(money(o.fc))}</b>${o.p?` <b class="pct ${tone(o.fc/o.p*100)}">${Math.round(o.fc/o.p*100)}%</b>`:''}</span>`:''}</span>
    ${o.p?barH(o.f,o.p,k):''}</button>`}
-let pdtKey=null,pdtSort='p',pdtPt=null,pdtTab='plan';
+let pdtKey=null,pdtSort='p',pdtPt=null,pdtTab='plan',pdtQ='';
+function pdFilter(){const q=nq(pdtQ).split(/\s+/).filter(Boolean);let n=0;document.querySelectorAll('#pdtBody .pd-row').forEach(b=>{const v=q.every(w=>nq(b.querySelector('.pn').textContent).includes(w));b.hidden=!v;if(v)n++});const e=$('pdQn');if(e)e.textContent=q.length?(n?'Найдено: '+n:'Ничего не найдено'):''}
 function renderPDT(){
   if(view!=='pdt')return;const r=cur;const m=r?ymOf(r):'';const P=pdtOf(m);
   $('ttl').textContent=pdtKey?'':'ПДТ';$('sub').textContent='План на '+(m?MONTHS[+m.slice(5)-1]:'месяц')+' точечно'+(r&&r.r1c?' · факт из 1С от '+new Date(r.r1c.at).toLocaleDateString('ru-RU'):'');
@@ -963,9 +965,11 @@ function renderPDT(){
   const srt={p:(a,b)=>b.p-a.p,f:(a,b)=>b.f-a.f,pc:(a,b)=>(a.pc??1e9)-(b.pc??1e9)}[pdtSort];
   $('pdtBody').innerHTML=`<div class="dash"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">${esc(c.t.cn)} · план по точкам</span><div class="huge">${esc(money(c.F1))}</div><div class="of">из ${esc(money(c.P1))}</div></div>${ring(pc,{size:116,c:TC[tone(c.cp?c.F1/c.cp*100:null)],txt:Math.round(pc)+'%',sub:'плана'})}</div>${barH(c.F1,c.P1,c.k)}
     <div class="kv"><div><span>Тек. план</span><b>${esc(money(c.cp))}</b></div>${c.fc!=null?`<div><span>Прогноз</span><b>${esc(money(c.fc))} · <span class="pct ${tone(c.fc/c.P1*100)}">${Math.round(c.fc/c.P1*100)}%</span></b></div>`:''}<div><span>Точек</span><b>${c.rows.length}</b></div><div><span>Ещё не брали</span><b class="pct low">${c.zero}</b></div></div></div></div>
+    <input id="pdQ" type="search" placeholder="Поиск точки: название, ИП…" value="${esc(pdtQ)}" aria-label="Поиск по точкам" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit"><p class="note" id="pdQn" style="margin:6px 2px 0"></p>
     <div class="sec"><div class="bar-h"><h2>Точки</h2><div class="seg" id="pdtSort"><button type="button" data-s="p" aria-pressed="${pdtSort==='p'}">План</button><button type="button" data-s="f" aria-pressed="${pdtSort==='f'}">Факт</button><button type="button" data-s="pc" aria-pressed="${pdtSort==='pc'}">Хуже всех</button></div></div>
     <div class="glass">${c.rows.slice().sort(srt).map(o=>pdtRow(o,c.k)).join('')}</div></div>
     ${c.extra.length?`<div class="sec"><h2>Есть в 1С, нет в плане</h2><div class="glass">${c.extra.map(o=>pdtRow(o,c.k)).join('')}</div></div>`:''}`;
+  $('pdQ').oninput=e=>{pdtQ=e.target.value;pdFilter()};pdFilter();
 }
 
 /* ---------- прайс-лист и калькулятор скидки ---------- */
