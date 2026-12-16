@@ -363,9 +363,6 @@ table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   <div class="bg" id="drawerBg"></div>
   <nav aria-label="Разделы">
     <h2>ADJIP Analitics</h2>
-    <button type="button" data-v="pf" aria-current="true">План/факт</button>
-    <button type="button" data-v="plan" aria-current="false" id="navPlan">План на декабрь</button>
-    <hr>
     <button type="button" data-v="price" aria-current="false">Прайс-лист и корзина</button>
     <div id="asBox" class="hidden"><span class="note" style="margin:0 0 6px;display:block">Смотреть как</span><select id="asSel" aria-label="Смотреть приложение глазами ТП"></select></div>
     <button type="button" id="nSync">Обновить данные</button>
@@ -594,7 +591,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=36;
+const APPV=37;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1181,7 +1178,6 @@ function mtab(rows){return `<tr><th>Месяц</th><th>План</th><th>Факт
 function renderPlan(){
   const r=cur;const m=r&&r.from?ymOf(r):(Object.keys(plans.__m||{}).sort().pop()||'');
   const M=(plans.__m||{})[m]||{};
-  $('navPlan').textContent='План на '+(m?MONTHS[+m.slice(5)-1]:'месяц');
   if(view!=='plan')return;
   $('ttl').textContent='План на '+(m?MONTHS[+m.slice(5)-1]:'месяц');$('sub').textContent=m?ym(m):'';
   const agents=r?r.agents:[];
