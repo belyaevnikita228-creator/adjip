@@ -161,6 +161,8 @@ footer{padding:10px 0 20px}
 #drawer .bg{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0}
 #drawer nav{position:absolute;top:0;bottom:0;left:0;width:min(300px,84vw);background:var(--navbg);border-right:1px solid var(--rule);padding:calc(18px + env(safe-area-inset-top)) 10px 18px;transform:translateX(-100%);display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 #drawer.on .bg{opacity:1}#drawer.on nav{transform:none}
+@keyframes flash{0%,15%{background:rgba(91,140,255,.32);box-shadow:0 0 0 2px var(--blue)}100%{background:transparent;box-shadow:0 0 0 2px transparent}}
+details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 @media(prefers-reduced-motion:no-preference){#drawer nav{transition:transform .22s}#drawer .bg{transition:opacity .22s}}
 #drawer h2{font-size:20px;padding:0 12px 12px}
 #drawer button{all:unset;box-sizing:border-box;display:block;width:100%;min-height:46px;padding:12px 14px;cursor:pointer;font-weight:500;border-radius:12px}
@@ -591,7 +593,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=37;
+const APPV=38;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1226,7 +1228,7 @@ function updCart(src){const c=cartCalc();const b=document.querySelectorAll('#car
   const h=document.querySelector('#cartBody .ch-h .hello');if(h)h.textContent='Корзина · '+cart.l.length+' поз. · '+fmt(c.n)+' шт'}
 $('pdzBody').addEventListener('click',e=>{const a=e.target.closest('[data-pz]');if(a){location.hash='pdz/'+encodeURIComponent(a.dataset.pz);return}
   const f=e.target.closest('#pzF button');if(f){pdzF=f.dataset.f;renderPDZ();return}
-  const c=e.target.closest('[data-pzc]');if(c){pdzF='all';pdzQ='';renderPDZ();const d=[...document.querySelectorAll('#pdzBody details.pz')].find(x=>x.querySelector('.pn').firstChild.textContent===cname(c.dataset.pzc));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}}});
+  const c=e.target.closest('[data-pzc]');if(c){pdzF='all';pdzQ='';renderPDZ();const d=[...document.querySelectorAll('#pdzBody details.pz')].find(x=>x.querySelector('.pn').firstChild.textContent===cname(c.dataset.pzc));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});d.classList.remove('flash');void d.offsetWidth;d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),3200)}}});
 $('calcBody').addEventListener('click',e=>{if(e.target.closest('#c_x,#c_x2')){closeCalc();return}
   if(e.target.closest('#c_add')){const c=calcS;if(c.qty>0){cartAdd(c.i,c.qty,c.col,c.price,c.pct);closeCalc();prList();cartFab()}return}
   const c=e.target.closest('[data-ccol]');if(c){calcS.col=+c.dataset.ccol;calcS.price=calcS.i[4+calcS.col]||0;drawCalc();return}
