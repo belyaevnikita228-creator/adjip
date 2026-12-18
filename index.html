@@ -188,6 +188,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .pzd{padding:4px 0 10px}#pzF{flex-wrap:wrap}
 .prtop{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:5;display:grid;gap:8px;padding:12px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
 .pd-row[hidden]{display:none!important}
+.pi-row .cp,.pd-row .cp{white-space:nowrap}
 #prQ,#pzQ,#pdQ{min-height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--card);padding:0 14px;color:var(--ink);backdrop-filter:blur(12px)}
 .prcols{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.prcols button{padding:0 4px;font-size:12.5px;line-height:1.15}.prcols small{display:block;font-size:11px;opacity:.85;font-weight:500}
 .chipsr{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
@@ -594,7 +595,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=40;
+const APPV=41;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -967,16 +968,17 @@ function renderWk(c,m){
     $('ttl').textContent=o.l;$('sub').textContent=who+' · '+wk.W.nm+' · '+ym(m);
     const row=z=>{const pc=z.p>0?z.f/z.p*100:null;return `<div class="pi-row"><div class="pn">${esc(z.l)}</div><div class="pv"><span>План <b>${fmt(z.p)} бут.</b></span><span>Факт <b class="${z.f>0?'':'pct low'}">${z.f>0?fmt(z.f)+' бут.':'не взяли'}</b></span>${z.rest>0?`<span>Осталось <b>${fmt(z.rest)} бут.</b>${z.pr?` <span class="of">· ${esc(tg(z.rest*z.pr))}</span>`:''}</span>`:''}${pc!=null?`<span class="pct ${tone(c.k?pc/c.k:pc)}">${Math.round(pc)}%</span>`:''}</div>${barH(z.f,z.p,c.k)}</div>`};
     const its=o.it.slice().sort((a,b)=>b.rest-a.rest||b.p-a.p);
+    const xrow=y=>`<div class="pi-row"><div class="pn">${esc(cname(y.n).replace(/"/g,' ').replace(/\s+/g,' '))} <span class="cp">вне плана</span></div><div class="pv"><span>Факт <b>${fmt(y.q)} бут.</b></span><span class="of">${esc(tg(y.s))}</span></div></div>`;
     $('pdtBody').innerHTML=`<div class="dash"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">${esc(cname(o.c))}${o.d.length?' · визит '+o.d.map(d=>DAYS[d]||d).join(', '):''}</span><div class="huge">${o.P?`${fmt(o.F)} <small>бут. из ${fmt(o.P)}</small>`:`${fmt(o.E)} <small>бут. по факту</small>`}</div></div>${o.P?ring(o.pc,{size:104,c:TC[tone(c.k?o.pc/c.k:o.pc)],txt:Math.round(o.pc)+'%',sub:'плана'}):''}</div>${o.P?barH(o.F,o.P,c.k):''}
-      <div class="kv"${o.P?'':' style="display:none"'}><div><span>Осталось взять</span><b>${fmt(o.R)} бут.</b></div><div><span>Сумма остатка</span><b>${esc(tg(o.RS))}</b></div><div><span>Позиций</span><b>${o.it.length}</b></div><div><span>Не брали</span><b class="pct ${o.zero?'low':'hi'}">${o.zero}</b></div>${o.E?`<div><span>Сверх плана</span><b>${fmt(o.E)} бут.</b></div>`:''}</div></div></div>
-      ${its.length?`<div class="sec"><h2>По бутылкам</h2><div class="glass">${its.map(row).join('')}</div></div>`:'<p class="empty">Для этой точки нет расписанного плана по бутылкам, ниже только факт.</p>'}
-      ${o.ext.length?`<div class="sec"><h2>${its.length?'Взяли вне плана':'Факт по бутылкам'}</h2><div class="glass">${o.ext.map(y=>`<div class="itm"><span>${esc(y.n)}</span><span class="iq">${fmt(y.q)} бут.</span><span class="is">${esc(tg(y.s))}</span></div>`).join('')}</div></div>`:''}
+      <div class="kv"${o.P?'':' style="display:none"'}><div><span>Осталось взять</span><b>${fmt(o.R)} бут.</b></div><div><span>Сумма остатка</span><b>${esc(tg(o.RS))}</b></div><div><span>Позиций</span><b>${o.it.length}</b></div><div><span>Не брали</span><b class="pct ${o.zero?'low':'hi'}">${o.zero}</b></div>${o.E?`<div><span>Вне плана</span><b>${fmt(o.E)} бут.</b></div><div><span>Всего взяли</span><b>${fmt(o.F+o.E)} бут.</b></div>`:''}</div></div></div>
+      ${its.length||o.ext.length?`<div class="sec"><h2>Все позиции · ${its.length+o.ext.length}</h2><div class="glass">${its.map(row).join('')}${o.ext.map(xrow).join('')}</div></div>`:''}
+      ${its.length?'':'<p class="note">Для этой точки нет расписанного плана по бутылкам, показан только факт.</p>'}
       ${o.cl?'':'<p class="note">В свежем отчёте 1С отгрузок этой точке в этом месяце ещё нет.</p>'}`;return}
   $('ttl').textContent=wk.W.nm;$('sub').textContent=who+' · '+c.t.cn+' · '+ym(m);
   const srt={l:null,r:(a,b)=>b.R-a.R,pc:(a,b)=>(a.pc??1e9)-(b.pc??1e9)}[wkSort];const L=srt?wk.pts.slice().sort(srt):wk.pts;
   const prow=o=>`<button type="button" class="pd-row" data-wp="${esc(o.l)}"><span class="pn">${esc(o.l)} <span class="of">${esc(cname(o.c))}</span>${o.d.length?` <span class="cp">${o.d.map(d=>DAYS[d]||d).join(', ')}</span>`:''}</span>
     ${o.pc!=null?`<span class="pc ${tone(c.k?o.pc/c.k:o.pc)}" style="font-size:17px">${Math.round(o.pc)}%</span>`:'<span></span>'}
-    <span class="sm">${o.P?`<span>План <b>${fmt(o.P)} бут.</b></span>`:''}<span>Факт <b>${fmt(o.P?o.F:o.E)} бут.</b></span>${o.P?`<span>Осталось <b>${fmt(o.R)}</b></span><span>Не брали <b class="pct ${o.zero?'low':'hi'}">${o.zero} поз.</b></span>`:'<span>без плана по бутылкам</span>'}</span>${o.P?barH(o.F,o.P,c.k):''}</button>`;
+    <span class="sm">${o.P?`<span>План <b>${fmt(o.P)} бут.</b></span>`:''}<span>Факт <b>${fmt(o.P?o.F:o.E)} бут.</b>${o.P&&o.E?` <span class="of">+ ${fmt(o.E)} вне плана</span>`:''}</span>${o.P?`<span>Осталось <b>${fmt(o.R)}</b></span><span>Не брали <b class="pct ${o.zero?'low':'hi'}">${o.zero} поз.</b></span>`:'<span>без плана по бутылкам</span>'}</span>${o.P?barH(o.F,o.P,c.k):''}</button>`;
   $('pdtBody').innerHTML=`<div class="dash"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">${esc(c.t.cn)} · ${wk.pts.length} ключевых точек</span><div class="huge">${fmt(wk.F)} <small>бут. из ${fmt(wk.P)}</small></div></div>${ring(wk.pc,{size:110,c:TC[tone(c.k?wk.pc/c.k:wk.pc)],txt:Math.round(wk.pc)+'%',sub:'плана'})}</div>${barH(wk.F,wk.P,c.k)}
     <div class="kv"><div><span>Осталось взять</span><b>${fmt(wk.R)} бут.</b></div><div><span>Сумма остатка</span><b>${esc(money(wk.RS))}</b></div></div></div></div>
     <div class="sec"><div class="bar-h"><h2>Точки</h2><div class="seg" id="wkSort"><button type="button" data-s="l" aria-pressed="${wkSort==='l'}">По плану недели</button><button type="button" data-s="r" aria-pressed="${wkSort==='r'}">Больше остаток</button><button type="button" data-s="pc" aria-pressed="${wkSort==='pc'}">Хуже всех</button></div></div>
