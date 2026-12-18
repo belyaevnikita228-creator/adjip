@@ -188,14 +188,10 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .pzd{padding:4px 0 10px}#pzF{flex-wrap:wrap}
 .prtop{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:5;display:grid;gap:8px;padding:12px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
 .pd-row[hidden]{display:none!important}
-.cal{display:grid;grid-template-columns:auto 1fr;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px;font-size:13px}
+.cal{display:grid;gap:8px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px;font-size:13.5px}
 .cal button{all:unset;cursor:pointer;text-align:center;border-radius:8px}
-.cal-l{display:grid;gap:6px;align-content:start;border-right:1px solid var(--rule);padding-right:10px}.cal-y{display:flex;justify-content:space-between;align-items:center;gap:6px}.cal-y button{padding:2px 8px}
-.cal-m{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cal-m button{padding:7px 8px}.cal-m button.sel{background:var(--ink2);color:var(--bg);font-weight:650}
-.cal .cal-t{color:var(--blue);text-decoration:underline dashed;padding:4px}
-.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cal-h button{padding:2px 10px}
-.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal-g i{font-style:normal;text-align:center;color:var(--mute);font-size:11.5px;padding:3px 0}.cal-g .wk{color:var(--red)}
-.cd{padding:6px 0;font-variant-numeric:tabular-nums}.cd.out{opacity:.35}.cd.tod{box-shadow:inset 0 0 0 2px var(--ok)}.cd.sel{background:var(--ink2);color:var(--bg);font-weight:700}
+.cal-y{display:flex;justify-content:space-between;align-items:center}.cal-y button{padding:4px 14px;font-size:18px}
+.cal-m{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cal-m button{padding:9px 4px}.cal-m button.tod{box-shadow:inset 0 0 0 2px var(--ok)}.cal-m button.sel{background:var(--ink2);color:var(--bg);font-weight:650}
 .per{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 6px}.per .pl{grid-column:1/4;color:var(--mute);font-size:12.5px}
 .dfld{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);font-variant-numeric:tabular-nums;font-size:14px}.dfld.on{border-color:var(--amber)}.dfld svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.7}
 .an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
@@ -206,7 +202,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .an-row[hidden]{display:none}.an-row{border-bottom:1px solid var(--rule)}.an-row:last-child{border-bottom:0}
 .an-h{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;cursor:pointer}.an-h .pn{font-weight:600;font-size:14px}.an-h .pc{text-align:right;font-weight:700;font-size:14px;display:grid}.an-h .pc small{font-size:11.5px;font-weight:600}
 .an-h .sm{grid-column:1/3;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute)}.an-h .sm b{color:var(--ink2)}
-.an-det{padding:0 14px 14px}.an-mt{display:grid;font-size:12.5px}.an-mr{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1.1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--rule);font-variant-numeric:tabular-nums}.an-mr span:not(:first-child){text-align:right}.an-mh{color:var(--mute);font-size:11.5px}.an-mr small{display:block;font-size:11px}.an-cr span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.an-det{padding:0 14px 14px}.an-mt{display:grid;font-size:12.5px}.an-mr{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 1fr 1.1fr;gap:6px;padding:5px 0;border-bottom:1px dashed var(--rule);font-variant-numeric:tabular-nums}.an-mr span:not(:first-child){text-align:right}.an-mh{color:var(--mute);font-size:11.5px}.an-mr small{display:block;font-size:11px}.an-sc{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}.an-tb{grid-template-columns:max-content repeat(3,minmax(max-content,1fr));column-gap:18px;min-width:100%}.an-tb .an-mr{display:contents}.an-tb .an-mr>span{padding:5px 0;border-bottom:1px dashed var(--rule);white-space:nowrap}
 .glass.an-mt{padding:6px 14px}
 .pi-row .cp,.pd-row .cp{white-space:nowrap}
 #prQ,#pzQ,#pdQ,#anQ{min-height:46px;border-radius:14px;border:1px solid var(--rule);background:var(--card);padding:0 14px;color:var(--ink);backdrop-filter:blur(12px)}
@@ -616,7 +612,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=44;
+const APPV=46;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1063,15 +1059,10 @@ const anNm={v:'Литры',s:'Сумма',q:'Кол-во'};
 let anP=null,anCal=null,anMode='sum',anMet='v',anF='all',anQ='',anOpenI=null,anBy='it';
 function anInit(A){const Y=anYears(A);const yb=Y[Y.length-1],ya=Y[Y.length-2]||yb;const m=anDefault(A).months[0];
   anP={a:[isoD(ya,m,1),isoD(ya,m,mEnd(+ya,m))],b:[isoD(yb,m,1),isoD(yb,m,mEnd(+yb,m))]}}
-function calHtml(){if(!anCal)return '';const {f,y,m}=anCal;const cur=anP[f[0]][+f[1]];const today=new Date();const td=isoD(today.getFullYear(),today.getMonth()+1,today.getDate());
-  const first=new Date(y,m-1,1);const off=(first.getDay()+6)%7;const start=new Date(y,m-1,1-off);const cells=[];
-  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=isoD(d.getFullYear(),d.getMonth()+1,d.getDate());const wk=i%7>=5;
-    cells.push(`<button type="button" class="cd${d.getMonth()+1!==m?' out':''}${wk?' wk':''}${iso===cur?' sel':''}${iso===td?' tod':''}" data-cd="${iso}">${d.getDate()}</button>`)}
-  const mo=[1,7,2,8,3,9,4,10,5,11,6,12];
-  return `<div class="cal" role="dialog" aria-label="Выбор даты"><div class="cal-l"><div class="cal-y"><button type="button" data-cy="-1" aria-label="Год назад">‹</button><b>${y}</b><button type="button" data-cy="1" aria-label="Год вперёд">›</button></div>
-    <div class="cal-m">${mo.map(k=>`<button type="button" data-cm="${k}" class="${k===m?'sel':''}">${MS3[k-1]}</button>`).join('')}</div><button type="button" class="cal-t" data-cd="${td}">Сегодня</button></div>
-    <div class="cal-r"><div class="cal-h"><b>${MSF[m-1]}</b><span><button type="button" data-cmv="-1" aria-label="Месяц назад">‹</button><button type="button" data-cmv="1" aria-label="Месяц вперёд">›</button></span></div>
-    <div class="cal-g">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=>`<i class="${i>=5?'wk':''}">${d}</i>`).join('')}${cells.join('')}</div></div></div>`}
+function calHtml(){if(!anCal)return '';const {f,y}=anCal;const cur=anP[f[0]][+f[1]].slice(0,7);const now=new Date();const nm=now.getFullYear()+'-'+p2(now.getMonth()+1);
+  const mo=[1,2,3,4,5,6,7,8,9,10,11,12];
+  return `<div class="cal" role="dialog" aria-label="Выбор месяца"><div class="cal-y"><button type="button" data-cy="-1" aria-label="Год назад">‹</button><b>${y}</b><button type="button" data-cy="1" aria-label="Год вперёд">›</button></div>
+    <div class="cal-m">${mo.map(k=>{const ym=y+'-'+p2(k);return `<button type="button" data-cm="${ym}" class="${ym===cur?'sel':''}${ym===nm?' tod':''}">${MSF[k-1]}</button>`}).join('')}</div></div>`}
 function renderAn(){
   if(view!=='an')return;const A=anOf();$('ttl').textContent='Анализ: прирост / падение';
   if(!A){$('sub').textContent='';$('anBody').innerHTML='<p class="empty">Данных для анализа пока нет.</p>';return}
@@ -1085,8 +1076,8 @@ function renderAn(){
   rows.sort((p,q)=>anF==='up'?q.d[k]-p.d[k]:anF==='down'?p.d[k]-q.d[k]:Math.abs(q.d[k])-Math.abs(p.d[k]));
   const up=names.filter(n=>((b.it[n]||Z)[k]-(a.it[n]||Z)[k])>0).length,down=names.filter(n=>((b.it[n]||Z)[k]-(a.it[n]||Z)[k])<0).length;
   const upYm=A.upto?A.upto.split('.').reverse().join('-').slice(0,7):'';const partial=upYm&&(LA.includes(upYm)||LB.includes(upYm));
-  const odd=[anP.a,anP.b].some(([f,t])=>f.slice(8)!=='01'||+t.slice(8)!==mEnd(+t.slice(0,4),+t.slice(5,7)));
-  const fld=(f,i)=>`<button type="button" class="dfld${anCal&&anCal.f===f+i?' on':''}" data-df="${f}${i}">${dRuF(anP[f][i])}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>`;
+  
+  const fld=(f,i)=>`<button type="button" class="dfld${anCal&&anCal.f===f+i?' on':''}" data-df="${f}${i}">${MSF[+anP[f][i].slice(5,7)-1]} ${anP[f][i].slice(0,4)}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>`;
   const per=(f,t)=>`<div class="per"><span class="pl">${t}</span>${fld(f,0)}<span>–</span>${fld(f,1)}</div>${anCal&&anCal.f[0]===f?calHtml():''}`;
   const tcell=k=>{const d=b.T[k]-a.T[k],p=dpc(a.T[k],b.T[k]);return `<div><span>${anNm[k]}</span><b>${esc(anFmt(k,a.T[k]))} → ${esc(anFmt(k,b.T[k]))}</b><b class="pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))} · ${pctS(p)}</b></div>`};
   const n=Math.max(LA.length,LB.length);const pairs=[...Array(n)].map((_,i)=>[LA[i]||null,LB[i]||null]);
@@ -1102,13 +1093,12 @@ function renderAn(){
       const cr=z=>`<div class="an-mr an-cr"><span>${nm(z.c)}</span><span>${esc(anFmt(k,z.x[k]))}</span><span>${esc(anFmt(k,z.y[k]))}</span><span class="pct ${z.d<0?'low':'hi'}">${z.d>0?'+':''}${esc(anFmt(k,z.d))}</span></div>`;
       const lim=anBy==='cl'?cs:cs.length>16?[...cs.slice(0,8),null,...cs.slice(-8)]:cs;
       det=`<div class="an-det"><div class="an-mt">${mtab(RR)}</div>
-        ${cs.length?`<div class="an-mt" style="margin-top:10px"><div class="an-mr an-mh"><span>${anBy==='cl'?'Позиция':'Точка'}</span><span>${esc(la)}</span><span>${esc(lb)}</span><span>Разница</span></div>${lim.map(z=>z?cr(z):'<div class="an-mr"><span class="of">…</span></div>').join('')}</div><p class="note">Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
+        ${cs.length?`<div class="an-sc" style="margin-top:10px"><div class="an-mt an-tb"><div class="an-mr an-mh"><span>${anBy==='cl'?'Позиция':'Точка'}</span><span>${esc(la)}</span><span>${esc(lb)}</span><span>Разница</span></div>${lim.map(z=>z?cr(z):'<div class="an-mr"><span class="of">…</span><span></span><span></span><span></span></div>').join('')}</div></div><p class="note">Название целиком — листайте таблицу вправо. Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
     return `<div class="an-row${o?' open':''}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${nm(r.n)}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
       <span class="sm"><span>${esc(la)}: <b>${esc(anFmt(k,r.a[k]))}</b></span><span>${esc(lb)}: <b>${esc(anFmt(k,r.b[k]))}</b></span>${sub}</span></button>${det}</div>`};
   $('anBody').innerHTML=`<div class="card an-ctl" style="margin-top:14px">
     ${per('a','Период 1')}${per('b','Период 2')}
     <div class="an-q"><button type="button" class="anq" data-aq="ya">Период 1 = период 2 год назад</button><button type="button" class="anq" data-aq="m">Месяц</button><button type="button" class="anq" data-aq="q">Квартал</button><button type="button" class="anq" data-aq="y">Год</button></div>
-    ${odd?`<p class="note" style="margin:0">В отчёте 1С данные помесячные, поэтому период считается целыми месяцами: ${esc(la)} и ${esc(lb)}.</p>`:''}
     <div class="seg" id="anMode"><button type="button" data-v="sum" aria-pressed="${anMode==='sum'}">Итого за период</button><button type="button" data-v="mon" aria-pressed="${anMode==='mon'}">По месяцам</button></div>
     <div class="seg" id="anBy"><button type="button" data-v="it" aria-pressed="${anBy==='it'}">По бутылкам</button><button type="button" data-v="cl" aria-pressed="${anBy==='cl'}">По точкам</button></div>
     <div class="seg" id="anMet"><button type="button" data-v="v" aria-pressed="${k==='v'}">Литры</button><button type="button" data-v="s" aria-pressed="${k==='s'}">Сумма</button><button type="button" data-v="q" aria-pressed="${k==='q'}">Кол-во</button></div></div>
@@ -1125,9 +1115,7 @@ function anSet(f,i,iso){anP[f][i]=iso;if(anP[f][0]>anP[f][1]){if(i===0)anP[f][1]
 $('anBody').addEventListener('click',e=>{const t=e.target;const keep=()=>{const y=window.scrollY;renderAn();window.scrollTo(0,y)};
   const df=t.closest('[data-df]');if(df){const f=df.dataset.df;if(anCal&&anCal.f===f)anCal=null;else{const v=anP[f[0]][+f[1]];anCal={f,y:+v.slice(0,4),m:+v.slice(5,7)}}keep();return}
   const cy=t.closest('[data-cy]');if(cy){anCal.y+= +cy.dataset.cy;keep();return}
-  const cm=t.closest('[data-cm]');if(cm){anCal.m=+cm.dataset.cm;keep();return}
-  const cmv=t.closest('[data-cmv]');if(cmv){anCal.m+= +cmv.dataset.cmv;if(anCal.m<1){anCal.m=12;anCal.y--}if(anCal.m>12){anCal.m=1;anCal.y++}keep();return}
-  const cd=t.closest('[data-cd]');if(cd&&anCal){anSet(anCal.f[0],+anCal.f[1],cd.dataset.cd);anCal=null;keep();return}
+  const cm=t.closest('[data-cm]');if(cm&&anCal){const ym=cm.dataset.cm,yy=+ym.slice(0,4),mm=+ym.slice(5);anSet(anCal.f[0],+anCal.f[1],+anCal.f[1]?isoD(yy,mm,mEnd(yy,mm)):isoD(yy,mm,1));anCal=null;keep();return}
   const q=t.closest('[data-aq]');if(q){const v=q.dataset.aq;const sh=(d,n)=>(+d.slice(0,4)+n)+d.slice(4);
     if(v==='ya'){const [f,to]=anP.b;anP.a=[sh(f,-1),isoD(+to.slice(0,4)-1,+to.slice(5,7),mEnd(+to.slice(0,4)-1,+to.slice(5,7)))]}
     else{for(const f of ['a','b']){const y=+anP[f][1].slice(0,4),m=+anP[f][1].slice(5,7);if(v==='m')anP[f]=[isoD(y,m,1),isoD(y,m,mEnd(y,m))];if(v==='q'){const q0=Math.floor((m-1)/3)*3+1;anP[f]=[isoD(y,q0,1),isoD(y,q0+2,mEnd(y,q0+2))]}if(v==='y')anP[f]=[isoD(y,1,1),isoD(y,12,31)]}}
