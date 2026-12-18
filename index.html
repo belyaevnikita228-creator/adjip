@@ -188,6 +188,16 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .pzd{padding:4px 0 10px}#pzF{flex-wrap:wrap}
 .prtop{position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:5;display:grid;gap:8px;padding:12px 0 8px;background:linear-gradient(var(--bg) 75%,transparent)}
 .pd-row[hidden]{display:none!important}
+.cal{display:grid;grid-template-columns:auto 1fr;gap:10px;background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:10px;font-size:13px}
+.cal button{all:unset;cursor:pointer;text-align:center;border-radius:8px}
+.cal-l{display:grid;gap:6px;align-content:start;border-right:1px solid var(--rule);padding-right:10px}.cal-y{display:flex;justify-content:space-between;align-items:center;gap:6px}.cal-y button{padding:2px 8px}
+.cal-m{display:grid;grid-template-columns:1fr 1fr;gap:4px}.cal-m button{padding:7px 8px}.cal-m button.sel{background:var(--ink2);color:var(--bg);font-weight:650}
+.cal .cal-t{color:var(--blue);text-decoration:underline dashed;padding:4px}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.cal-h button{padding:2px 10px}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.cal-g i{font-style:normal;text-align:center;color:var(--mute);font-size:11.5px;padding:3px 0}.cal-g .wk{color:var(--red)}
+.cd{padding:6px 0;font-variant-numeric:tabular-nums}.cd.out{opacity:.35}.cd.tod{box-shadow:inset 0 0 0 2px var(--ok)}.cd.sel{background:var(--ink2);color:var(--bg);font-weight:700}
+.per{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 6px}.per .pl{grid-column:1/4;color:var(--mute);font-size:12.5px}
+.dfld{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);font-variant-numeric:tabular-nums;font-size:14px}.dfld.on{border-color:var(--amber)}.dfld svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.7}
 .an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
 .an-ctl{display:grid;gap:12px}.an-yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.an-yr select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .an-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.anm,.anq{all:unset;text-align:center;padding:8px 0;border-radius:10px;background:var(--soft2);font-size:13px;cursor:pointer}.anm[aria-pressed=true]{background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;font-weight:650}
@@ -606,7 +616,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=43;
+const APPV=44;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1026,78 +1036,107 @@ function renderPDT(){
   $('pdQ').oninput=e=>{pdtQ=e.target.value;pdFilter()};pdFilter();
 }
 
-/* ---------- анализ: прирост / падение по номенклатуре ---------- */
+/* ---------- анализ: прирост / падение по номенклатуре и точкам ---------- */
 const MS3=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+const MSF=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const anOf=()=>ans.slice().sort((a,b)=>b.at-a.at)[0]||null;
 const anYears=A=>[...new Set(A.ms.map(m=>m.slice(0,4)))].sort();
 const pctS=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%';
 const dpc=(a,b)=>a>0?(b/a-1)*100:(b>0?null:0);
+const p2=n=>String(n).padStart(2,'0');
+const isoD=(y,m,d)=>y+'-'+p2(m)+'-'+p2(d);
+const dRuF=d=>d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4);
+const mEnd=(y,m)=>new Date(y,m,0).getDate();
+function ymList(f,t){const out=[];let y=+f.slice(0,4),m=+f.slice(5,7);const ty=+t.slice(0,4),tm=+t.slice(5,7);while(y<ty||(y===ty&&m<=tm)){out.push(y+'-'+p2(m));if(++m>12){m=1;y++}if(out.length>60)break}return out}
+const ymLbl=ym=>MS3[+ym.slice(5)-1]+' '+ym.slice(2,4);
+const perLbl=L=>!L.length?'—':L.length===1?ymLbl(L[0]):(L[0].slice(0,4)===L[L.length-1].slice(0,4)?MS3[+L[0].slice(5)-1]+'–'+ymLbl(L[L.length-1]):ymLbl(L[0])+' – '+ymLbl(L[L.length-1]));
 function anDefault(A){const last=A.upto?A.upto.split('.').reverse().join('-').slice(0,7):A.ms[A.ms.length-1];   // последний закрытый месяц
   let m=+last.slice(5);if(A.upto&&+A.upto.slice(0,2)<28)m=m-1||1;return {months:[m]}}
-let anSel=null,anA=null,anB=null,anMode='sum',anMet='v',anF='all',anQ='',anOpenI=null,anBy='it';
-function anByCl(g){const o={};for(const [n,x] of Object.entries(g.it))for(const [c,z] of Object.entries(x.cl)){const k=o[c]||(o[c]={q:0,v:0,s:0,cl:{}});k.q+=z.q;k.v+=z.v;k.s+=z.s;k.cl[n]=z}return o}
-function anAgg(A,months,y){const ix=months.map(m=>A.ms.indexOf(y+'-'+String(m).padStart(2,'0'))).filter(i=>i>=0);
-  const it={};const T={q:0,v:0,s:0};
+function anAggY(A,yms){const ix=yms.map(ym=>A.ms.indexOf(ym)).filter(i=>i>=0);const it={};const T={q:0,v:0,s:0};
   for(const [c,I] of Object.entries(A.cl))for(const [n,row] of Object.entries(I)){let q=0,v=0,s=0;for(const i of ix){const z=row[i];if(z){q+=z[0];v+=z[1];s+=z[2]}}
     if(q||v||s){const o=it[n]||(it[n]={q:0,v:0,s:0,cl:{}});o.q+=q;o.v+=v;o.s+=s;const k=o.cl[c]||(o.cl[c]={q:0,v:0,s:0});k.q+=q;k.v+=v;k.s+=s;T.q+=q;T.v+=v;T.s+=s}}
   return {it,T}}
-function anTot(A,months,ya,yb){const a=anAgg(A,months,ya).T,b=anAgg(A,months,yb).T;return {a,b,d:{q:b.q-a.q,v:b.v-a.v,s:b.s-a.s},pq:dpc(a.q,b.q),pv:dpc(a.v,b.v),ps:dpc(a.s,b.s),lbl:months.map(m=>MS3[m-1]).join(', ')+' '+yb.slice(2)+' к '+ya.slice(2)}}
+function anTot(A,months,ya,yb){const a=anAggY(A,months.map(m=>ya+'-'+p2(m))).T,b=anAggY(A,months.map(m=>yb+'-'+p2(m))).T;return {a,b,d:{q:b.q-a.q,v:b.v-a.v,s:b.s-a.s},pq:dpc(a.q,b.q),pv:dpc(a.v,b.v),ps:dpc(a.s,b.s),lbl:months.map(m=>MS3[m-1]).join(', ')+' '+yb.slice(2)+' к '+ya.slice(2)}}
+function anByCl(g){const o={};for(const [n,x] of Object.entries(g.it))for(const [c,z] of Object.entries(x.cl)){const k=o[c]||(o[c]={q:0,v:0,s:0,cl:{}});k.q+=z.q;k.v+=z.v;k.s+=z.s;k.cl[n]=z}return o}
 const anFmt=(k,v)=>k==='s'?money(v):k==='v'?fmt(v)+' л':fmt(v)+' шт';
 const anNm={v:'Литры',s:'Сумма',q:'Кол-во'};
+let anP=null,anCal=null,anMode='sum',anMet='v',anF='all',anQ='',anOpenI=null,anBy='it';
+function anInit(A){const Y=anYears(A);const yb=Y[Y.length-1],ya=Y[Y.length-2]||yb;const m=anDefault(A).months[0];
+  anP={a:[isoD(ya,m,1),isoD(ya,m,mEnd(+ya,m))],b:[isoD(yb,m,1),isoD(yb,m,mEnd(+yb,m))]}}
+function calHtml(){if(!anCal)return '';const {f,y,m}=anCal;const cur=anP[f[0]][+f[1]];const today=new Date();const td=isoD(today.getFullYear(),today.getMonth()+1,today.getDate());
+  const first=new Date(y,m-1,1);const off=(first.getDay()+6)%7;const start=new Date(y,m-1,1-off);const cells=[];
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=isoD(d.getFullYear(),d.getMonth()+1,d.getDate());const wk=i%7>=5;
+    cells.push(`<button type="button" class="cd${d.getMonth()+1!==m?' out':''}${wk?' wk':''}${iso===cur?' sel':''}${iso===td?' tod':''}" data-cd="${iso}">${d.getDate()}</button>`)}
+  const mo=[1,7,2,8,3,9,4,10,5,11,6,12];
+  return `<div class="cal" role="dialog" aria-label="Выбор даты"><div class="cal-l"><div class="cal-y"><button type="button" data-cy="-1" aria-label="Год назад">‹</button><b>${y}</b><button type="button" data-cy="1" aria-label="Год вперёд">›</button></div>
+    <div class="cal-m">${mo.map(k=>`<button type="button" data-cm="${k}" class="${k===m?'sel':''}">${MS3[k-1]}</button>`).join('')}</div><button type="button" class="cal-t" data-cd="${td}">Сегодня</button></div>
+    <div class="cal-r"><div class="cal-h"><b>${MSF[m-1]}</b><span><button type="button" data-cmv="-1" aria-label="Месяц назад">‹</button><button type="button" data-cmv="1" aria-label="Месяц вперёд">›</button></span></div>
+    <div class="cal-g">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=>`<i class="${i>=5?'wk':''}">${d}</i>`).join('')}${cells.join('')}</div></div></div>`}
 function renderAn(){
   if(view!=='an')return;const A=anOf();$('ttl').textContent='Анализ: прирост / падение';
   if(!A){$('sub').textContent='';$('anBody').innerHTML='<p class="empty">Данных для анализа пока нет.</p>';return}
-  const Y=anYears(A);if(!anA){anA=Y[Y.length-2]||Y[0];anB=Y[Y.length-1]}if(!anSel)anSel=anDefault(A).months;
+  if(!anP)anInit(A);
   $('sub').textContent=(A.ctr||'')+' · '+(A.seg||'')+(A.upto?' · данные по '+A.upto:'');
-  const months=anSel.slice().sort((a,b)=>a-b);
-  const a0=anAgg(A,months,anA),b0=anAgg(A,months,anB);const a=anBy==='cl'?{T:a0.T,it:anByCl(a0)}:a0,b=anBy==='cl'?{T:b0.T,it:anByCl(b0)}:b0;
+  const LA=ymList(anP.a[0],anP.a[1]),LB=ymList(anP.b[0],anP.b[1]);const la=perLbl(LA),lb=perLbl(LB);
+  const a0=anAggY(A,LA),b0=anAggY(A,LB);const a=anBy==='cl'?{T:a0.T,it:anByCl(a0)}:a0,b=anBy==='cl'?{T:b0.T,it:anByCl(b0)}:b0;
   const names=[...new Set([...Object.keys(a.it),...Object.keys(b.it)])];const Z={q:0,v:0,s:0};
   let rows=names.map(n=>{const x=a.it[n]||Z,y=b.it[n]||Z;return {n,a:x,b:y,d:{q:y.q-x.q,v:y.v-x.v,s:y.s-x.s}}});
   const k=anMet;if(anF==='up')rows=rows.filter(r=>r.d[k]>0);if(anF==='down')rows=rows.filter(r=>r.d[k]<0);
   rows.sort((p,q)=>anF==='up'?q.d[k]-p.d[k]:anF==='down'?p.d[k]-q.d[k]:Math.abs(q.d[k])-Math.abs(p.d[k]));
   const up=names.filter(n=>((b.it[n]||Z)[k]-(a.it[n]||Z)[k])>0).length,down=names.filter(n=>((b.it[n]||Z)[k]-(a.it[n]||Z)[k])<0).length;
-  const partial=A.upto&&months.some(m=>anB+'-'+String(m).padStart(2,'0')===A.upto.split('.').reverse().join('-').slice(0,7));
-  const chip=(m)=>`<button type="button" class="anm" data-am="${m}" aria-pressed="${months.includes(m)}">${MS3[m-1]}</button>`;
-  const ysel=(id,v)=>`<select id="${id}" aria-label="Год">${Y.map(y=>`<option${y===v?' selected':''}>${y}</option>`).join('')}</select>`;
+  const upYm=A.upto?A.upto.split('.').reverse().join('-').slice(0,7):'';const partial=upYm&&(LA.includes(upYm)||LB.includes(upYm));
+  const odd=[anP.a,anP.b].some(([f,t])=>f.slice(8)!=='01'||+t.slice(8)!==mEnd(+t.slice(0,4),+t.slice(5,7)));
+  const fld=(f,i)=>`<button type="button" class="dfld${anCal&&anCal.f===f+i?' on':''}" data-df="${f}${i}">${dRuF(anP[f][i])}<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></button>`;
+  const per=(f,t)=>`<div class="per"><span class="pl">${t}</span>${fld(f,0)}<span>–</span>${fld(f,1)}</div>${anCal&&anCal.f[0]===f?calHtml():''}`;
   const tcell=k=>{const d=b.T[k]-a.T[k],p=dpc(a.T[k],b.T[k]);return `<div><span>${anNm[k]}</span><b>${esc(anFmt(k,a.T[k]))} → ${esc(anFmt(k,b.T[k]))}</b><b class="pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))} · ${pctS(p)}</b></div>`};
-  let monthly='';if(anMode==='mon'&&months.length){
-    monthly=`<div class="sec"><h2>По месяцам · ${anNm[k].toLowerCase()}</h2><div class="glass an-mt"><div class="an-mr an-mh"><span>Месяц</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${months.map(m=>{const x=anAgg(A,[m],anA).T,y=anAgg(A,[m],anB).T;const d=y[k]-x[k];return `<div class="an-mr"><span>${MS3[m-1]}</span><span>${esc(anFmt(k,x[k]))}</span><span>${esc(anFmt(k,y[k]))}</span><span class="pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(dpc(x[k],y[k]))}</small></span></div>`}).join('')}</div></div>`}
+  const n=Math.max(LA.length,LB.length);const pairs=[...Array(n)].map((_,i)=>[LA[i]||null,LB[i]||null]);
+  const sumYm=(R,ym)=>{const i=ym?A.ms.indexOf(ym):-1;const o={q:0,v:0,s:0};if(i<0)return o;for(const row of R){const z=row[i];if(z){o.q+=z[0];o.v+=z[1];o.s+=z[2]}}return o};
+  const allRows=Object.values(A.cl).flatMap(I=>Object.values(I));
+  const mtab=R=>`<div class="an-mr an-mh"><span>Месяцы</span><span>${esc(la)}</span><span>${esc(lb)}</span><span>Разница</span></div>${pairs.map(([x,y])=>{const X=sumYm(R,x),Yv=sumYm(R,y);const d=Yv[k]-X[k];return `<div class="an-mr"><span>${x?ymLbl(x):'—'} / ${y?ymLbl(y):'—'}</span><span>${esc(anFmt(k,X[k]))}</span><span>${esc(anFmt(k,Yv[k]))}</span><span class="pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(dpc(X[k],Yv[k]))}</small></span></div>`}).join('')}`;
+  const monthly=anMode==='mon'&&n>0?`<div class="sec"><h2>По месяцам · ${anNm[k].toLowerCase()}</h2><div class="glass an-mt">${mtab(allRows)}</div></div>`:'';
+  const nm=x=>esc(cname(x).replace(/"/g,' ').replace(/\s+/g,' '));
   const row=r=>{const d=r.d[k],p=dpc(r.a[k],r.b[k]);const o=anOpenI===r.n;
     const sub=['v','s','q'].filter(z=>z!==k).map(z=>{const dz=r.d[z];return `<span>${anNm[z]} <b class="pct ${dz<0?'low':dz>0?'hi':''}">${dz>0?'+':''}${esc(anFmt(z,dz))}</b></span>`}).join('');
-    let det='';if(o){const mm=months.map(m=>{const ia=A.ms.indexOf(anA+'-'+String(m).padStart(2,'0')),ib=A.ms.indexOf(anB+'-'+String(m).padStart(2,'0'));let x={q:0,v:0,s:0},y={q:0,v:0,s:0};
-        const RR=anBy==='cl'?Object.values(A.cl[r.n]||{}):Object.values(A.cl).map(I=>I[r.n]).filter(Boolean);for(const R of RR){const za=ia>=0&&R[ia],zb=ib>=0&&R[ib];if(za){x.q+=za[0];x.v+=za[1];x.s+=za[2]}if(zb){y.q+=zb[0];y.v+=zb[1];y.s+=zb[2]}}
-        return `<div class="an-mr"><span>${MS3[m-1]}</span><span>${esc(anFmt(k,x[k]))}</span><span>${esc(anFmt(k,y[k]))}</span><span class="pct ${y[k]-x[k]<0?'low':y[k]-x[k]>0?'hi':''}">${y[k]-x[k]>0?'+':''}${esc(anFmt(k,y[k]-x[k]))}</span></div>`}).join('');
+    let det='';if(o){const RR=anBy==='cl'?Object.values(A.cl[r.n]||{}):Object.values(A.cl).map(I=>I[r.n]).filter(Boolean);
       const cs=[...new Set([...Object.keys(r.a.cl||{}),...Object.keys(r.b.cl||{})])].map(c=>{const x=(r.a.cl||{})[c]||Z,y=(r.b.cl||{})[c]||Z;return {c,x,y,d:y[k]-x[k]}}).filter(z=>z.d).sort((p,q)=>p.d-q.d);
-      const cr=z=>`<div class="an-mr an-cr"><span>${esc(cname(z.c).replace(/"/g,' ').replace(/\s+/g,' '))}</span><span>${esc(anFmt(k,z.x[k]))}</span><span>${esc(anFmt(k,z.y[k]))}</span><span class="pct ${z.d<0?'low':'hi'}">${z.d>0?'+':''}${esc(anFmt(k,z.d))}</span></div>`;
-      det=`<div class="an-det"><div class="an-mt"><div class="an-mr an-mh"><span>Месяц</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${mm}</div>
-        ${cs.length?`<div class="an-mt" style="margin-top:10px"><div class="an-mr an-mh"><span>${anBy==='cl'?'Позиция':'Точка'}</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${anBy==='cl'?cs.map(cr).join(''):cs.slice(0,8).map(cr).join('')}${anBy!=='cl'&&cs.length>8?(cs.length>16?'<div class="an-mr"><span class="of">…</span></div>':'')+cs.slice(Math.max(8,cs.length-8)).map(cr).join(''):''}</div><p class="note">Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
-    return `<div class="an-row${o?' open':''}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${esc(cname(r.n).replace(/"/g,' ').replace(/\s+/g,' '))}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
-      <span class="sm"><span>${anA}: <b>${esc(anFmt(k,r.a[k]))}</b></span><span>${anB}: <b>${esc(anFmt(k,r.b[k]))}</b></span>${sub}</span></button>${det}</div>`};
+      const cr=z=>`<div class="an-mr an-cr"><span>${nm(z.c)}</span><span>${esc(anFmt(k,z.x[k]))}</span><span>${esc(anFmt(k,z.y[k]))}</span><span class="pct ${z.d<0?'low':'hi'}">${z.d>0?'+':''}${esc(anFmt(k,z.d))}</span></div>`;
+      const lim=anBy==='cl'?cs:cs.length>16?[...cs.slice(0,8),null,...cs.slice(-8)]:cs;
+      det=`<div class="an-det"><div class="an-mt">${mtab(RR)}</div>
+        ${cs.length?`<div class="an-mt" style="margin-top:10px"><div class="an-mr an-mh"><span>${anBy==='cl'?'Позиция':'Точка'}</span><span>${esc(la)}</span><span>${esc(lb)}</span><span>Разница</span></div>${lim.map(z=>z?cr(z):'<div class="an-mr"><span class="of">…</span></div>').join('')}</div><p class="note">Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
+    return `<div class="an-row${o?' open':''}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${nm(r.n)}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
+      <span class="sm"><span>${esc(la)}: <b>${esc(anFmt(k,r.a[k]))}</b></span><span>${esc(lb)}: <b>${esc(anFmt(k,r.b[k]))}</b></span>${sub}</span></button>${det}</div>`};
   $('anBody').innerHTML=`<div class="card an-ctl" style="margin-top:14px">
-    <div class="an-yr">Сравнить ${ysel('anA',anA)} с ${ysel('anB',anB)}</div>
-    <div class="an-ms">${[1,2,3,4,5,6,7,8,9,10,11,12].map(chip).join('')}</div>
-    <div class="an-q"><button type="button" class="anq" data-aq="all">Весь год</button><button type="button" class="anq" data-aq="q1">1 кв.</button><button type="button" class="anq" data-aq="q2">2 кв.</button><button type="button" class="anq" data-aq="q3">3 кв.</button><button type="button" class="anq" data-aq="q4">4 кв.</button><button type="button" class="anq" data-aq="clr">Сброс</button></div>
+    ${per('a','Период 1')}${per('b','Период 2')}
+    <div class="an-q"><button type="button" class="anq" data-aq="ya">Период 1 = период 2 год назад</button><button type="button" class="anq" data-aq="m">Месяц</button><button type="button" class="anq" data-aq="q">Квартал</button><button type="button" class="anq" data-aq="y">Год</button></div>
+    ${odd?`<p class="note" style="margin:0">В отчёте 1С данные помесячные, поэтому период считается целыми месяцами: ${esc(la)} и ${esc(lb)}.</p>`:''}
     <div class="seg" id="anMode"><button type="button" data-v="sum" aria-pressed="${anMode==='sum'}">Итого за период</button><button type="button" data-v="mon" aria-pressed="${anMode==='mon'}">По месяцам</button></div>
     <div class="seg" id="anBy"><button type="button" data-v="it" aria-pressed="${anBy==='it'}">По бутылкам</button><button type="button" data-v="cl" aria-pressed="${anBy==='cl'}">По точкам</button></div>
     <div class="seg" id="anMet"><button type="button" data-v="v" aria-pressed="${k==='v'}">Литры</button><button type="button" data-v="s" aria-pressed="${k==='s'}">Сумма</button><button type="button" data-v="q" aria-pressed="${k==='q'}">Кол-во</button></div></div>
-    ${months.length?`<div class="dash"><div class="card w4"><h3>${esc(months.map(m=>MS3[m-1]).join(', '))}: ${anA} → ${anB}</h3><div class="kv an-kv">${tcell('v')}${tcell('s')}${tcell('q')}</div>${partial?`<p class="note">${MS3[+A.upto.slice(3,5)-1]} ${anB} неполный: данные по ${esc(A.upto)}.</p>`:''}</div></div>
+    <div class="dash"><div class="card w4"><h3>${esc(la)} → ${esc(lb)}</h3><div class="kv an-kv">${tcell('v')}${tcell('s')}${tcell('q')}</div>${partial?`<p class="note">${esc(ymLbl(upYm))} неполный: данные по ${esc(A.upto)}.</p>`:''}</div></div>
     ${monthly}
     <input id="anQ" type="search" placeholder="${anBy==='cl'?'Поиск точки: Барма, ИП…':'Поиск: Jameson, Absolut 0,5…'}" value="${esc(anQ)}" aria-label="Поиск" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit">
     <div class="sec"><div class="bar-h"><h2>${anBy==='cl'?'Точки':'Номенклатура'} · ${rows.length}</h2><div class="seg" id="anF"><button type="button" data-v="all" aria-pressed="${anF==='all'}">Все</button><button type="button" data-v="up" aria-pressed="${anF==='up'}">Прирост · ${up}</button><button type="button" data-v="down" aria-pressed="${anF==='down'}">Падение · ${down}</button></div></div>
-    <div class="glass" id="anList">${rows.map(row).join('')||'<p class="empty">Нет позиций.</p>'}</div></div>
-    <p class="note">Источник: «${esc(A.name)}» из 1С, ${esc(A.ctr||'')}, ${esc(A.seg||'')}. ${anBy==='cl'?'Нажмите на точку: разбивка по месяцам и бутылки, которые в ней упали или выросли.':'Нажмите на позицию: разбивка по месяцам и точки с самым большим падением и приростом.'}</p>`:'<p class="empty">Выберите хотя бы один месяц.</p>'}`;
+    <div class="glass" id="anList">${rows.map(row).join('')||'<p class="empty">Нет данных за эти периоды.</p>'}</div></div>
+    <p class="note">Источник: «${esc(A.name)}» из 1С, ${esc(A.ctr||'')}, ${esc(A.seg||'')}, данные с ${esc(ymLbl(A.ms[0]))} по ${esc(A.upto||ymLbl(A.ms[A.ms.length-1]))}. ${anBy==='cl'?'Нажмите на точку: разбивка по месяцам и бутылки, которые в ней упали или выросли.':'Нажмите на позицию: разбивка по месяцам и точки с самым большим падением и приростом.'}</p>`;
   const q=$('anQ');if(q){q.oninput=e=>{anQ=e.target.value;anFilter()};anFilter()}
-  $('anA').onchange=e=>{anA=e.target.value;renderAn()};$('anB').onchange=e=>{anB=e.target.value;renderAn()};
 }
 function anFilter(){const q=nq(anQ).split(/\s+/).filter(Boolean);document.querySelectorAll('#anList .an-row').forEach(d=>{d.hidden=!q.every(w=>nq(d.querySelector('.pn').textContent).includes(w))})}
-$('anBody').addEventListener('click',e=>{const t=e.target;
-  const m=t.closest('[data-am]');if(m){const v=+m.dataset.am;anSel=anSel.includes(v)?anSel.filter(z=>z!==v):[...anSel,v];renderAn();return}
-  const q=t.closest('[data-aq]');if(q){const Q={all:[1,2,3,4,5,6,7,8,9,10,11,12],q1:[1,2,3],q2:[4,5,6],q3:[7,8,9],q4:[10,11,12],clr:[]};anSel=Q[q.dataset.aq];renderAn();return}
-  const md=t.closest('#anMode button');if(md){anMode=md.dataset.v;renderAn();return}
-  const by=t.closest('#anBy button');if(by){anBy=by.dataset.v;anOpenI=null;anQ='';renderAn();return}
-  const mt=t.closest('#anMet button');if(mt){anMet=mt.dataset.v;renderAn();return}
-  const f=t.closest('#anF button');if(f){anF=f.dataset.v;renderAn();return}
-  const h=t.closest('[data-an]');if(h){anOpenI=anOpenI===h.dataset.an?null:h.dataset.an;const y=window.scrollY;renderAn();window.scrollTo(0,y)}});
+function anSet(f,i,iso){anP[f][i]=iso;if(anP[f][0]>anP[f][1]){if(i===0)anP[f][1]=isoD(+iso.slice(0,4),+iso.slice(5,7),mEnd(+iso.slice(0,4),+iso.slice(5,7)));else anP[f][0]=iso.slice(0,8)+'01'}}
+$('anBody').addEventListener('click',e=>{const t=e.target;const keep=()=>{const y=window.scrollY;renderAn();window.scrollTo(0,y)};
+  const df=t.closest('[data-df]');if(df){const f=df.dataset.df;if(anCal&&anCal.f===f)anCal=null;else{const v=anP[f[0]][+f[1]];anCal={f,y:+v.slice(0,4),m:+v.slice(5,7)}}keep();return}
+  const cy=t.closest('[data-cy]');if(cy){anCal.y+= +cy.dataset.cy;keep();return}
+  const cm=t.closest('[data-cm]');if(cm){anCal.m=+cm.dataset.cm;keep();return}
+  const cmv=t.closest('[data-cmv]');if(cmv){anCal.m+= +cmv.dataset.cmv;if(anCal.m<1){anCal.m=12;anCal.y--}if(anCal.m>12){anCal.m=1;anCal.y++}keep();return}
+  const cd=t.closest('[data-cd]');if(cd&&anCal){anSet(anCal.f[0],+anCal.f[1],cd.dataset.cd);anCal=null;keep();return}
+  const q=t.closest('[data-aq]');if(q){const v=q.dataset.aq;const sh=(d,n)=>(+d.slice(0,4)+n)+d.slice(4);
+    if(v==='ya'){const [f,to]=anP.b;anP.a=[sh(f,-1),isoD(+to.slice(0,4)-1,+to.slice(5,7),mEnd(+to.slice(0,4)-1,+to.slice(5,7)))]}
+    else{for(const f of ['a','b']){const y=+anP[f][1].slice(0,4),m=+anP[f][1].slice(5,7);if(v==='m')anP[f]=[isoD(y,m,1),isoD(y,m,mEnd(y,m))];if(v==='q'){const q0=Math.floor((m-1)/3)*3+1;anP[f]=[isoD(y,q0,1),isoD(y,q0+2,mEnd(y,q0+2))]}if(v==='y')anP[f]=[isoD(y,1,1),isoD(y,12,31)]}}
+    anCal=null;keep();return}
+  const md=t.closest('#anMode button');if(md){anMode=md.dataset.v;keep();return}
+  const by=t.closest('#anBy button');if(by){anBy=by.dataset.v;anOpenI=null;anQ='';keep();return}
+  const mt=t.closest('#anMet button');if(mt){anMet=mt.dataset.v;keep();return}
+  const f=t.closest('#anF button');if(f){anF=f.dataset.v;keep();return}
+  const h=t.closest('[data-an]');if(h){anOpenI=anOpenI===h.dataset.an?null:h.dataset.an;keep()}});
 
 /* ---------- прайс-лист и калькулятор скидки ---------- */
 let prices=[],prCol=null,prCtr='',prQ='';
