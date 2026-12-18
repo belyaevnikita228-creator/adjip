@@ -606,7 +606,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=42;
+const APPV=43;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1034,7 +1034,8 @@ const pctS=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1).replace('.',',')+'%';
 const dpc=(a,b)=>a>0?(b/a-1)*100:(b>0?null:0);
 function anDefault(A){const last=A.upto?A.upto.split('.').reverse().join('-').slice(0,7):A.ms[A.ms.length-1];   // последний закрытый месяц
   let m=+last.slice(5);if(A.upto&&+A.upto.slice(0,2)<28)m=m-1||1;return {months:[m]}}
-let anSel=null,anA=null,anB=null,anMode='sum',anMet='v',anF='all',anQ='',anOpenI=null;
+let anSel=null,anA=null,anB=null,anMode='sum',anMet='v',anF='all',anQ='',anOpenI=null,anBy='it';
+function anByCl(g){const o={};for(const [n,x] of Object.entries(g.it))for(const [c,z] of Object.entries(x.cl)){const k=o[c]||(o[c]={q:0,v:0,s:0,cl:{}});k.q+=z.q;k.v+=z.v;k.s+=z.s;k.cl[n]=z}return o}
 function anAgg(A,months,y){const ix=months.map(m=>A.ms.indexOf(y+'-'+String(m).padStart(2,'0'))).filter(i=>i>=0);
   const it={};const T={q:0,v:0,s:0};
   for(const [c,I] of Object.entries(A.cl))for(const [n,row] of Object.entries(I)){let q=0,v=0,s=0;for(const i of ix){const z=row[i];if(z){q+=z[0];v+=z[1];s+=z[2]}}
@@ -1049,7 +1050,7 @@ function renderAn(){
   const Y=anYears(A);if(!anA){anA=Y[Y.length-2]||Y[0];anB=Y[Y.length-1]}if(!anSel)anSel=anDefault(A).months;
   $('sub').textContent=(A.ctr||'')+' · '+(A.seg||'')+(A.upto?' · данные по '+A.upto:'');
   const months=anSel.slice().sort((a,b)=>a-b);
-  const a=anAgg(A,months,anA),b=anAgg(A,months,anB);
+  const a0=anAgg(A,months,anA),b0=anAgg(A,months,anB);const a=anBy==='cl'?{T:a0.T,it:anByCl(a0)}:a0,b=anBy==='cl'?{T:b0.T,it:anByCl(b0)}:b0;
   const names=[...new Set([...Object.keys(a.it),...Object.keys(b.it)])];const Z={q:0,v:0,s:0};
   let rows=names.map(n=>{const x=a.it[n]||Z,y=b.it[n]||Z;return {n,a:x,b:y,d:{q:y.q-x.q,v:y.v-x.v,s:y.s-x.s}}});
   const k=anMet;if(anF==='up')rows=rows.filter(r=>r.d[k]>0);if(anF==='down')rows=rows.filter(r=>r.d[k]<0);
@@ -1064,12 +1065,12 @@ function renderAn(){
   const row=r=>{const d=r.d[k],p=dpc(r.a[k],r.b[k]);const o=anOpenI===r.n;
     const sub=['v','s','q'].filter(z=>z!==k).map(z=>{const dz=r.d[z];return `<span>${anNm[z]} <b class="pct ${dz<0?'low':dz>0?'hi':''}">${dz>0?'+':''}${esc(anFmt(z,dz))}</b></span>`}).join('');
     let det='';if(o){const mm=months.map(m=>{const ia=A.ms.indexOf(anA+'-'+String(m).padStart(2,'0')),ib=A.ms.indexOf(anB+'-'+String(m).padStart(2,'0'));let x={q:0,v:0,s:0},y={q:0,v:0,s:0};
-        for(const I of Object.values(A.cl)){const R=I[r.n];if(!R)continue;const za=ia>=0&&R[ia],zb=ib>=0&&R[ib];if(za){x.q+=za[0];x.v+=za[1];x.s+=za[2]}if(zb){y.q+=zb[0];y.v+=zb[1];y.s+=zb[2]}}
+        const RR=anBy==='cl'?Object.values(A.cl[r.n]||{}):Object.values(A.cl).map(I=>I[r.n]).filter(Boolean);for(const R of RR){const za=ia>=0&&R[ia],zb=ib>=0&&R[ib];if(za){x.q+=za[0];x.v+=za[1];x.s+=za[2]}if(zb){y.q+=zb[0];y.v+=zb[1];y.s+=zb[2]}}
         return `<div class="an-mr"><span>${MS3[m-1]}</span><span>${esc(anFmt(k,x[k]))}</span><span>${esc(anFmt(k,y[k]))}</span><span class="pct ${y[k]-x[k]<0?'low':y[k]-x[k]>0?'hi':''}">${y[k]-x[k]>0?'+':''}${esc(anFmt(k,y[k]-x[k]))}</span></div>`}).join('');
       const cs=[...new Set([...Object.keys(r.a.cl||{}),...Object.keys(r.b.cl||{})])].map(c=>{const x=(r.a.cl||{})[c]||Z,y=(r.b.cl||{})[c]||Z;return {c,x,y,d:y[k]-x[k]}}).filter(z=>z.d).sort((p,q)=>p.d-q.d);
-      const cr=z=>`<div class="an-mr an-cr"><span>${esc(cname(z.c))}</span><span>${esc(anFmt(k,z.x[k]))}</span><span>${esc(anFmt(k,z.y[k]))}</span><span class="pct ${z.d<0?'low':'hi'}">${z.d>0?'+':''}${esc(anFmt(k,z.d))}</span></div>`;
+      const cr=z=>`<div class="an-mr an-cr"><span>${esc(cname(z.c).replace(/"/g,' ').replace(/\s+/g,' '))}</span><span>${esc(anFmt(k,z.x[k]))}</span><span>${esc(anFmt(k,z.y[k]))}</span><span class="pct ${z.d<0?'low':'hi'}">${z.d>0?'+':''}${esc(anFmt(k,z.d))}</span></div>`;
       det=`<div class="an-det"><div class="an-mt"><div class="an-mr an-mh"><span>Месяц</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${mm}</div>
-        ${cs.length?`<div class="an-mt" style="margin-top:10px"><div class="an-mr an-mh"><span>Точка</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${cs.slice(0,8).map(cr).join('')}${cs.length>8?(cs.length>16?'<div class="an-mr"><span class="of">…</span></div>':'')+cs.slice(Math.max(8,cs.length-8)).map(cr).join(''):''}</div><p class="note">Сверху точки с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
+        ${cs.length?`<div class="an-mt" style="margin-top:10px"><div class="an-mr an-mh"><span>${anBy==='cl'?'Позиция':'Точка'}</span><span>${anA}</span><span>${anB}</span><span>Разница</span></div>${anBy==='cl'?cs.map(cr).join(''):cs.slice(0,8).map(cr).join('')}${anBy!=='cl'&&cs.length>8?(cs.length>16?'<div class="an-mr"><span class="of">…</span></div>':'')+cs.slice(Math.max(8,cs.length-8)).map(cr).join(''):''}</div><p class="note">Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
     return `<div class="an-row${o?' open':''}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${esc(cname(r.n).replace(/"/g,' ').replace(/\s+/g,' '))}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
       <span class="sm"><span>${anA}: <b>${esc(anFmt(k,r.a[k]))}</b></span><span>${anB}: <b>${esc(anFmt(k,r.b[k]))}</b></span>${sub}</span></button>${det}</div>`};
   $('anBody').innerHTML=`<div class="card an-ctl" style="margin-top:14px">
@@ -1077,13 +1078,14 @@ function renderAn(){
     <div class="an-ms">${[1,2,3,4,5,6,7,8,9,10,11,12].map(chip).join('')}</div>
     <div class="an-q"><button type="button" class="anq" data-aq="all">Весь год</button><button type="button" class="anq" data-aq="q1">1 кв.</button><button type="button" class="anq" data-aq="q2">2 кв.</button><button type="button" class="anq" data-aq="q3">3 кв.</button><button type="button" class="anq" data-aq="q4">4 кв.</button><button type="button" class="anq" data-aq="clr">Сброс</button></div>
     <div class="seg" id="anMode"><button type="button" data-v="sum" aria-pressed="${anMode==='sum'}">Итого за период</button><button type="button" data-v="mon" aria-pressed="${anMode==='mon'}">По месяцам</button></div>
+    <div class="seg" id="anBy"><button type="button" data-v="it" aria-pressed="${anBy==='it'}">По бутылкам</button><button type="button" data-v="cl" aria-pressed="${anBy==='cl'}">По точкам</button></div>
     <div class="seg" id="anMet"><button type="button" data-v="v" aria-pressed="${k==='v'}">Литры</button><button type="button" data-v="s" aria-pressed="${k==='s'}">Сумма</button><button type="button" data-v="q" aria-pressed="${k==='q'}">Кол-во</button></div></div>
     ${months.length?`<div class="dash"><div class="card w4"><h3>${esc(months.map(m=>MS3[m-1]).join(', '))}: ${anA} → ${anB}</h3><div class="kv an-kv">${tcell('v')}${tcell('s')}${tcell('q')}</div>${partial?`<p class="note">${MS3[+A.upto.slice(3,5)-1]} ${anB} неполный: данные по ${esc(A.upto)}.</p>`:''}</div></div>
     ${monthly}
-    <input id="anQ" type="search" placeholder="Поиск: Jameson, Absolut 0,5…" value="${esc(anQ)}" aria-label="Поиск по номенклатуре" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit">
-    <div class="sec"><div class="bar-h"><h2>Номенклатура · ${rows.length}</h2><div class="seg" id="anF"><button type="button" data-v="all" aria-pressed="${anF==='all'}">Все</button><button type="button" data-v="up" aria-pressed="${anF==='up'}">Прирост · ${up}</button><button type="button" data-v="down" aria-pressed="${anF==='down'}">Падение · ${down}</button></div></div>
+    <input id="anQ" type="search" placeholder="${anBy==='cl'?'Поиск точки: Барма, ИП…':'Поиск: Jameson, Absolut 0,5…'}" value="${esc(anQ)}" aria-label="Поиск" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit">
+    <div class="sec"><div class="bar-h"><h2>${anBy==='cl'?'Точки':'Номенклатура'} · ${rows.length}</h2><div class="seg" id="anF"><button type="button" data-v="all" aria-pressed="${anF==='all'}">Все</button><button type="button" data-v="up" aria-pressed="${anF==='up'}">Прирост · ${up}</button><button type="button" data-v="down" aria-pressed="${anF==='down'}">Падение · ${down}</button></div></div>
     <div class="glass" id="anList">${rows.map(row).join('')||'<p class="empty">Нет позиций.</p>'}</div></div>
-    <p class="note">Источник: «${esc(A.name)}» из 1С, ${esc(A.ctr||'')}, ${esc(A.seg||'')}. Нажмите на позицию: разбивка по месяцам и точки с самым большим падением и приростом.</p>`:'<p class="empty">Выберите хотя бы один месяц.</p>'}`;
+    <p class="note">Источник: «${esc(A.name)}» из 1С, ${esc(A.ctr||'')}, ${esc(A.seg||'')}. ${anBy==='cl'?'Нажмите на точку: разбивка по месяцам и бутылки, которые в ней упали или выросли.':'Нажмите на позицию: разбивка по месяцам и точки с самым большим падением и приростом.'}</p>`:'<p class="empty">Выберите хотя бы один месяц.</p>'}`;
   const q=$('anQ');if(q){q.oninput=e=>{anQ=e.target.value;anFilter()};anFilter()}
   $('anA').onchange=e=>{anA=e.target.value;renderAn()};$('anB').onchange=e=>{anB=e.target.value;renderAn()};
 }
@@ -1092,6 +1094,7 @@ $('anBody').addEventListener('click',e=>{const t=e.target;
   const m=t.closest('[data-am]');if(m){const v=+m.dataset.am;anSel=anSel.includes(v)?anSel.filter(z=>z!==v):[...anSel,v];renderAn();return}
   const q=t.closest('[data-aq]');if(q){const Q={all:[1,2,3,4,5,6,7,8,9,10,11,12],q1:[1,2,3],q2:[4,5,6],q3:[7,8,9],q4:[10,11,12],clr:[]};anSel=Q[q.dataset.aq];renderAn();return}
   const md=t.closest('#anMode button');if(md){anMode=md.dataset.v;renderAn();return}
+  const by=t.closest('#anBy button');if(by){anBy=by.dataset.v;anOpenI=null;anQ='';renderAn();return}
   const mt=t.closest('#anMet button');if(mt){anMet=mt.dataset.v;renderAn();return}
   const f=t.closest('#anF button');if(f){anF=f.dataset.v;renderAn();return}
   const h=t.closest('[data-an]');if(h){anOpenI=anOpenI===h.dataset.an?null:h.dataset.an;const y=window.scrollY;renderAn();window.scrollTo(0,y)}});
