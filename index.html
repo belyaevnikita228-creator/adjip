@@ -260,7 +260,7 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 .grp{padding:10px 0;border-bottom:1px solid var(--rule)}.grp:last-child{border-bottom:0}
 .gh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
 .itm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:13px;padding:5px 0;align-items:baseline}
-.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
+.dd-h{display:grid;gap:2px;padding:12px 0 8px;border-bottom:1px solid var(--rule)}.dd-h b{font-size:20px}.dd-it{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
 .thm{padding:6px 12px 10px;display:grid}
 .tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft2);border:1px solid var(--rule);border-radius:14px;padding:4px}
 #drawer .tseg button{position:relative;z-index:1;min-height:40px;padding:0 2px;text-align:center;font-size:12.5px;white-space:nowrap;border-radius:10px;color:var(--mute);display:flex;align-items:center;justify-content:center}
@@ -594,10 +594,11 @@ function lsSet(o){try{localStorage.setItem(LS,JSON.stringify(o));return}catch(e)
   // память телефона переполнена: оставляем только текущий месяц 1С и справочники
   try{const m=(o.reports||[]).filter(r=>r.kind==='grouped').map(r=>(r.from||'').slice(0,7)).sort().pop();
     localStorage.setItem(LS,JSON.stringify({...o,reports:(o.reports||[]).filter(r=>r.kind!=='grouped'||(r.from||'').slice(0,7)===m)}))}catch(e){}}
+const dayK=t=>{const d=new Date(t);return d.getFullYear()*400+d.getMonth()*32+d.getDate()};
 function slim(list){                               // по одной (самой свежей) копии: отчёт 1С на подразделение и месяц (3 последних месяца), ПДТ на месяц, ПДЗ на маршрут, прайс
   const by=new Map();for(const r of [...list].sort((a,b)=>b.at-a.at)){
     const k=r.kind==='price'?'price':r.kind==='an'?'an|'+r.seg+'|'+r.ctr:r.kind==='pdz'?'pdz|'+r.seg:r.kind==='pdt'?'pdt|'+r.m:'r|'+(r.sub||'')+'|'+(r.from||'').slice(0,7)+'|'+(r.kind||'');
-    if(!by.has(k))by.set(k,r)}
+    if(!by.has(k))by.set(k,r);else if(r.kind==='grouped'&&!by.has(k+'|p')&&dayK(r.at)<dayK(by.get(k).at))by.set(k+'|p',r)}   // + копия за прошлый день: «последние заявки»
   const L=[...by.values()];const ms=[...new Set(L.filter(r=>r.kind==='grouped').map(r=>(r.from||'').slice(0,7)))].sort().slice(-3);
   return L.filter(r=>r.kind!=='grouped'||ms.includes((r.from||'').slice(0,7)))}
 function split(list){ans=list.filter(r=>r.kind==='an');pdts=list.filter(r=>r.kind==='pdt');prices=list.filter(r=>r.kind==='price');pdzs=list.filter(r=>r.kind==='pdz');reports=list.filter(r=>!['pdt','price','pdz','an'].includes(r.kind))}
@@ -612,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=49;
+const APPV=50;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -670,7 +671,7 @@ function sliceFor(agent){                          // всё, что нужно 
   let pr=prices.slice().sort((a,b)=>b.at-a.at)[0]||null;
   if(pr){const ci=pr.cols.findIndex(c=>/приход/i.test(c));if(ci>=0)pr={...pr,cols:pr.cols.filter((_,i)=>i!==ci),items:pr.items.map(it=>it.filter((_,i)=>i!==4+ci))}}   // приходную цену ТП не видят
   return {v:1,me:(TEAM.find(t=>key(t[0])===k)||[agent])[0],m,plans:{__m:pm,__mt:plans.__mt||0,__sv:plans.__sv},
-    rep:rr?{id:'tp-'+m,at:rr.at,from:rr.from,to:rr.to,kind:rr.kind,name:rr.name,has:rr.has,akb:0,agents:x?[x]:[]}:null,
+    rep:rr?{id:'tp-'+m,at:rr.at,from:rr.from,to:rr.to,kind:rr.kind,name:rr.name,has:rr.has,akb:0,agents:x?[x]:[],...(()=>{const pr=r1c(m,true);return pr?{pat:pr.at,px:pr.agents.find(a=>key(a.a)===k)||{a:agent,s:0,v:0,d:{}}}:{}})()}:null,
     pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr}}
 function viewAs(agent){                         // СВ: показать приложение так, как его видит ТП
   if(!agent){if(SVS){({plans,reports,pdts,pdzs,prices,ans}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');$('asSel').value='';cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
@@ -864,14 +865,34 @@ function calc(r,x){                               // все показатели
 const tone=v=>v==null?'':v<90?'low':v>=100?'hi':'mid';
 const fcst=(fact,k)=>k>0&&k<1&&fact>0?fact/k:null;   // прогноз на конец месяца = факт / доля отработанных дней
 function barH(fact,plan,k){if(!(plan>0))return '';const f=Math.max(Math.min(fact/plan*100,100),0),cl=fact<plan*k*0.9?'low':fact>=plan*k?'hi':'mid',fc=fcst(fact,k);return `<div class="bar">${fc!=null?`<i class="fc ${cl}" style="width:${Math.min(fc/plan*100,100).toFixed(1)}%" title="Прогноз"></i>`:''}<i class="${cl}" style="width:${f.toFixed(1)}%"></i>${k<1?`<b style="left:${(k*100).toFixed(1)}%" title="Текущий план"></b>`:''}</div>`}
+function dayDiff(r,a){                            // «последние заявки»: что добавилось в 1С с прошлого дня
+  const m=ymOf(r);const rr=r1c(m);if(!rr)return null;const k=key(a);const x=rr.agents.find(z=>key(z.a)===k);if(!x)return null;
+  let xp=null,pat=null;if(rr.px!==undefined){xp=rr.px;pat=rr.pat}else{const pr=r1c(m,true);if(pr){xp=pr.agents.find(z=>key(z.a)===k)||{a:a,s:0,v:0,d:{}};pat=pr.at}}
+  if(!xp||!pat)return null;
+  const flat=D=>{const o={};for(const [c,C] of Object.entries(D||{}))for(const K of Object.values(C))for(const G of Object.values(K))for(const [it,z] of Object.entries(G)){const y=(o[c]||(o[c]={}))[it]||(o[c][it]=[0,0,0]);y[0]+=z[0];y[1]+=z[1];y[2]+=z[3]||0}return o};
+  const A=flat(x.d),B=flat(xp.d);const hasL=Object.values(xp.d||{}).some(C=>Object.values(C).some(K=>Object.values(K).some(G=>Object.values(G).some(z=>z.length>3))));
+  const pts=[];for(const c of new Set([...Object.keys(A),...Object.keys(B)])){const I=A[c]||{},J=B[c]||{};let ds=0,dl=0;const its=[];
+    for(const it of new Set([...Object.keys(I),...Object.keys(J)])){const u=I[it]||[0,0,0],w=J[it]||[0,0,0];const dq=u[0]-w[0],d1=u[1]-w[1],d2=u[2]-w[2];if(Math.abs(d1)<1&&!dq)continue;ds+=d1;dl+=d2;its.push([it,dq,d1])}
+    if(its.length)pts.push({c,ds,dl:hasL?dl:null,its:its.sort((p,q)=>q[2]-p[2])})}
+  return {pat,at:rr.at,ds:x.s-xp.s,dv:(x.v||0)-(xp.v||0),pts:pts.sort((p,q)=>q.ds-p.ds)}}
+const dDay=t=>{const d=new Date(t);return ['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})};
+const sgn=(v,f)=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
+function ddHtml(r,x){const dd=r.nofact?null:dayDiff(r,x.a);if(!dd)return '';
+  const up=dd.pts.filter(o=>o.ds>0),dn=dd.pts.filter(o=>o.ds<0);
+  const it=o=>o.its.filter(z=>z[2]>0).slice(0,4).map(z=>`${z[1]>0?'+'+fmt(z[1])+' шт ':''}${esc(z[0].replace(/"/g,' ').replace(/\s+/g,' '))}`).join(', ');
+  const row=o=>`<button type="button" class="pt-row" data-cl="${esc(o.c)}"><span class="pn">${esc(cname(o.c))}<span class="dd-it">${it(o)}</span></span><span class="ps"><b class="pct ${o.ds<0?'low':'hi'}">${sgn(o.ds,v=>money(v))}</b>${o.dl?`<small class="pl">${sgn(o.dl,ltr)}</small>`:''}</span><span class="chev">›</span></button>`;
+  return `<div class="sec"><h2 class="ch2"><span>Последние заявки</span><span class="of">с ${dDay(dd.pat)} по ${dDay(dd.at)}</span></h2><div class="glass">
+    <div class="dd-h"><span>Прирост факта</span><b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}${dd.dv?` · ${sgn(dd.dv,ltr)}`:''}</b><span class="of">${up.length} точек с новыми отгрузками${dn.length?`, ${dn.length} с возвратом/корректировкой`:''}</span></div>
+    ${up.map(row).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>'}${dn.length?`<details class="pk"><summary><span class="ln"><span><b>Возвраты и корректировки</b></span><em class="pct low">${dn.length}</em></span></summary><div>${dn.map(row).join('')}</div></details>`:''}</div>
+    <p class="note">Разница между выгрузкой 1С за ${dDay(dd.at)} и прошлой выгрузкой за ${dDay(dd.pat)}.</p></div>`}
 function tpCard(x,r){
-  const c=calc(r,x);const ch=teamOf(x.a);
+  const c=calc(r,x);const ch=teamOf(x.a);const dd=r.nofact?null:dayDiff(r,x.a);
   return `<button type="button" class="tpc" data-a="${esc(x.a)}">
     <span class="info"><span><span class="nm">${esc(short(x.a))}</span>${ch?`<span class="ch">${esc(ch)}</span>`:''}</span>
     ${r.nofact?`<span><span class="of">План на месяц</span> <span class="big">${esc(money(c.plan))}</span></span>`:`<span><span class="big">${esc(money(c.fact))}</span>${c.plan?` <span class="of">из ${esc(money(c.plan))}</span>`:''}</span>`}</span>
     ${c.pct!=null&&!r.nofact?ring(c.pct,{size:64,sw:7,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',fc:c.k>0&&c.k<1?c.pct/c.k:null}):'<span></span>'}
     ${r.nofact?'':barH(c.fact,c.plan,c.k)}
-    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан: впишите его в карточке ТП</span>')}${c.plan&&!r.nofact&&fcst(c.fact,c.k)!=null?`<span>Прогноз <b class="pct ${tone(c.cpct)}">${esc(money(fcst(c.fact,c.k)))} · ${Math.round(c.cpct)}%</b></span>`:''}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}</span>
+    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан: впишите его в карточке ТП</span>')}${c.plan&&!r.nofact&&fcst(c.fact,c.k)!=null?`<span>Прогноз <b class="pct ${tone(c.cpct)}">${esc(money(fcst(c.fact,c.k)))} · ${Math.round(c.cpct)}%</b></span>`:''}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}${dd?`<span>С ${dDay(dd.pat)} <b class="pct ${dd.ds<0?'low':dd.ds>0?'hi':''}">${sgn(dd.ds,v=>money(v))}</b>${dd.pts.filter(o=>o.ds>0).length?` · новых заявок: ${dd.pts.filter(o=>o.ds>0).length}`:''}</span>`:''}</span>
   </button>`;
 }
 function cCard(k,pl,fa,ak,prevF,c,r){             // карточка контракта, как строка в книге
@@ -1303,6 +1324,7 @@ function renderTP(){
   $('tpBody').innerHTML=`
     <div class="dash"><div class="card w4">${r.nofact?`<div class="of">План на месяц</div><div class="huge">${esc(money(c.plan))}</div><div class="sm"><span>Факт появится после загрузки отчёта 1С</span></div>`:c.pct!=null?`<div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Выполнение плана месяца</span><div class="huge">${esc(money(c.fact))}</div><div class="of">из ${esc(money(c.plan))}</div></div>${ring(c.pct,{size:124,sw:11,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',sub:'плана'})}</div>${barH(c.fact,c.plan,c.k)}<div class="sm"><span>Белая черта: текущий план на сегодня</span></div>`:`<div class="huge">${esc(money(c.fact))}</div><div class="of">План на этот месяц не задан</div>`}</div></div>
     <div class="tiles">${tiles.map(([t,v,cl])=>`<div class="tile"><span>${t}</span><b class="${cl||''}">${esc(v)}</b></div>`).join('')}</div>
+    ${ddHtml(r,x)}
     ${ks.length?`<div class="sec"><h2>По контрактам</h2><div class="glass">${ks.map(ctr1).join('')}</div></div>`:''}
     ${mr.length>1?`<div class="sec"><h2>По месяцам</h2><div class="glass">${mr.slice().reverse().map(mrow).join('')}</div></div>`:''}
     <div class="cols sec">
@@ -1415,14 +1437,15 @@ $('sort').addEventListener('click',e=>{const b=e.target.closest('button[data-s]'
 /* ---------- start ---------- */
 function seedUp(){return false}
 function useLocal(){const o=lsGet();if(cloud.cfg.me&&o.tp){useTP(o.tp);return}split(slim(o.reports||[]));if(o.plans)plans=o.plans;seedUp();start()}
-function r1c(m){                                  // свежий отчёт 1С за месяц; разные подразделения (Атырау, Кульсары) складываются
+function r1c(m,prev){                             // свежий отчёт 1С за месяц; разные подразделения (Атырау, Кульсары) складываются; prev — копия за прошлый день
   const rs=reports.filter(r=>r.kind==='grouped'&&(r.from||'').slice(0,7)===m);
-  if(!rs.length)return reports.find(r=>(r.from||'').slice(0,7)===m)||null;
-  const by={};for(const r of rs){const k=r.sub||'';if(!by[k]||by[k].at<r.at)by[k]=r}const L=Object.values(by).sort((a,b)=>b.at-a.at);if(L.length===1)return L[0];
+  if(!rs.length)return prev?null:reports.find(r=>(r.from||'').slice(0,7)===m)||null;
+  const by={};for(const r of rs){const k=r.sub||'';if(!by[k]||by[k].at<r.at)by[k]=r}
+  if(prev){const pb={};for(const r of rs){const k=r.sub||'';if(dayK(r.at)<dayK(by[k].at)&&(!pb[k]||pb[k].at<r.at))pb[k]=r}for(const k of Object.keys(by))if(pb[k])by[k]=pb[k];else delete by[k];if(!Object.keys(by).length)return null}const L=Object.values(by).sort((a,b)=>b.at-a.at);if(L.length===1)return L[0];
   const ag=new Map();for(const r of L)for(const x of r.agents){const k=key(x.a);const y=ag.get(k);if(!y){ag.set(k,{...x});continue}
     y.s+=x.s;y.v=(y.v||0)+(x.v||0);y.c=(y.c||0)+(x.c||0);y.sku=(y.sku||0)+(x.sku||0);y.top=[...(y.top||[]),...(x.top||[])].sort((a,b)=>b[1]-a[1]);y.items=[...(y.items||[]),...(x.items||[])].sort((a,b)=>b[1]-a[1]).slice(0,15);
     y.br=[...(y.br||[]),...(x.br||[])];y.bk={...(y.bk||{}),...(x.bk||{})};if(x.cls)y.cls={...(y.cls||{}),...x.cls};if(x.d)y.d={...(y.d||{}),...x.d}}
-  return {...L[0],id:L.map(r=>r.id).join('+'),at:L[0].at,subs:L.map(r=>r.sub),has:{c:1,q:1,v:1,sku:1,br:1},agents:[...ag.values()]};
+  return {...L[0],id:L.map(r=>r.id).join('+'),at:Math.max(...L.map(r=>r.at)),subs:L.map(r=>r.sub),has:{c:1,q:1,v:1,sku:1,br:1},agents:[...ag.values()]};
 }
 function bookReport(){                           // главный источник: книга «Продажи … год»; отчёт 1С только дополняет
   const M=plans.__m||{};const d=new Date();let m=d.getFullYear()+'-'+pad(d.getMonth()+1);
