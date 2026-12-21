@@ -613,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=51;
+const APPV=52;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1124,7 +1124,7 @@ function renderAn(){
       anPopD={la,lb,pairs,k,par:r.n,list:lim.map(z=>z&&{c:z.c,x:z.x,y:z.y,R:anBy==='cl'?(A.cl[r.n]||{})[z.c]:(A.cl[z.c]||{})[r.n]}),sumYm,nm};
       det=`<div class="an-det"><div class="an-mt">${mtab(RR)}</div>
         ${cs.length?`<div class="an-mt${anWrap?' an-wr':''}" style="margin-top:10px"><div class="an-mr an-mh"><span><button type="button" class="an-wb" aria-pressed="${anWrap}">${anBy==='cl'?'Позиция':'Точка'} ${anWrap?'▴ свернуть':'▾ раскрыть'}</button></span><span>${esc(la)}</span><span>${esc(lb)}</span><span>Разница</span></div>${lim.map((z,i)=>z?cr(z,i):'<div class="an-mr"><span class="of">…</span><span></span><span></span><span></span></div>').join('')}</div><p class="note">«Раскрыть» показывает полные названия, нажатие на строку открывает карточку с цифрами. Сверху ${anBy==='cl'?'позиции':'точки'} с самым большим падением, снизу — с приростом.</p>`:''}</div>`}
-    return `<div class="an-row${o?' open':''}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${nm(r.n)}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
+    return `<div class="an-row${o?' open':''}" data-ab="${[r.a.q,r.a.v,r.a.s,r.b.q,r.b.v,r.b.s].join(',')}"><button type="button" class="an-h" data-an="${esc(r.n)}"><span class="pn">${nm(r.n)}</span><span class="pc pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))}<small>${pctS(p)}</small></span>
       <span class="sm"><span>${esc(la)}: <b>${esc(anFmt(k,r.a[k]))}</b></span><span>${esc(lb)}: <b>${esc(anFmt(k,r.b[k]))}</b></span>${sub}</span></button>${det}</div>`};
   $('anBody').innerHTML=`<div class="card an-ctl" style="margin-top:14px">
     ${per('a','Период 1')}${per('b','Период 2')}
@@ -1134,13 +1134,25 @@ function renderAn(){
     <div class="seg" id="anMet"><button type="button" data-v="v" aria-pressed="${k==='v'}">Литры</button><button type="button" data-v="s" aria-pressed="${k==='s'}">Сумма</button><button type="button" data-v="q" aria-pressed="${k==='q'}">Кол-во</button></div></div>
     <div class="dash"><div class="card w4"><h3>${esc(la)} → ${esc(lb)}</h3><div class="kv an-kv">${tcell('v')}${tcell('s')}${tcell('q')}</div>${partial?`<p class="note">${esc(ymLbl(upYm))} неполный: данные по ${esc(A.upto)}.</p>`:''}${A.exn?`<p class="note">${esc(A.exn)}.</p>`:''}</div></div>
     ${monthly}
-    <input id="anQ" type="search" placeholder="${anBy==='cl'?'Поиск точки: Барма, ИП…':'Поиск: Jameson, Absolut 0,5…'}" value="${esc(anQ)}" aria-label="Поиск" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit">
-    <div class="sec"><div class="bar-h"><h2>${anBy==='cl'?'Точки':'Номенклатура'} · ${rows.length}</h2><div class="seg" id="anF"><button type="button" data-v="all" aria-pressed="${anF==='all'}">Все</button><button type="button" data-v="up" aria-pressed="${anF==='up'}">Прирост · ${up}</button><button type="button" data-v="down" aria-pressed="${anF==='down'}">Падение · ${down}</button></div></div>
+    <input id="anQ" type="search" placeholder="${anBy==='cl'?'Поиск точки: Барма, ИП…':'Поиск: Chivas или Chivas, Jameson…'}" value="${esc(anQ)}" aria-label="Поиск" autocomplete="off" style="width:100%;margin:14px 0 0;box-sizing:border-box;font:inherit">
+    <div id="anSum"></div>
+    <div class="sec"><div class="bar-h"><h2>${anBy==='cl'?'Точки':'Номенклатура'} · <span id="anCnt">${rows.length}</span></h2><div class="seg" id="anF"><button type="button" data-v="all" aria-pressed="${anF==='all'}">Все</button><button type="button" data-v="up" aria-pressed="${anF==='up'}">Прирост · ${up}</button><button type="button" data-v="down" aria-pressed="${anF==='down'}">Падение · ${down}</button></div></div>
     <div class="glass" id="anList">${rows.map(row).join('')||'<p class="empty">Нет данных за эти периоды.</p>'}</div></div>
     <p class="note">Источник: «${esc(A.name)}» из 1С, ${esc(A.ctr||'')}, ${esc(A.seg||'')}, данные с ${esc(ymLbl(A.ms[0]))} по ${esc(A.upto||ymLbl(A.ms[A.ms.length-1]))}. ${anBy==='cl'?'Нажмите на точку: разбивка по месяцам и бутылки, которые в ней упали или выросли.':'Нажмите на позицию: разбивка по месяцам и точки с самым большим падением и приростом.'}</p>`;
-  const q=$('anQ');if(q){q.oninput=e=>{anQ=e.target.value;anFilter()};anFilter()}
+  anLab=[la,lb];const q=$('anQ');if(q){q.oninput=e=>{anQ=e.target.value;anFilter()};anFilter()}
 }
-function anFilter(){const q=nq(anQ).split(/\s+/).filter(Boolean);document.querySelectorAll('#anList .an-row').forEach(d=>{d.hidden=!q.every(w=>nq(d.querySelector('.pn').textContent).includes(w))})}
+let anLab=['',''];
+function anFilter(){                              // поиск; через запятую — несколько групп, сверху итог по каждой
+  const raw=anQ.split(/[,;]/).map(g=>g.trim()).filter(g=>nq(g).trim());const G=raw.map(g=>nq(g).split(/\s+/).filter(Boolean));const T=G.map((g,i)=>({g:[raw[i]],n:0,a:{q:0,v:0,s:0},b:{q:0,v:0,s:0}}));let n=0;
+  document.querySelectorAll('#anList .an-row').forEach(d=>{const t=nq(d.querySelector('.pn').textContent);let hit=!G.length;
+    G.forEach((g,i)=>{if(g.every(w=>t.includes(w))){hit=true;const z=d.dataset.ab.split(',').map(Number);const o=T[i];o.n++;o.a.q+=z[0];o.a.v+=z[1];o.a.s+=z[2];o.b.q+=z[3];o.b.v+=z[4];o.b.s+=z[5]}});
+    d.hidden=!hit;if(hit)n++});
+  const c=$('anCnt');if(c)c.textContent=n;const el=$('anSum');if(!el)return;
+  if(!G.length){el.innerHTML='';return}
+  const all=T.length>1?{g:['всё вместе'],n:T.reduce((a,o)=>a+o.n,0),a:['q','v','s'].reduce((x,k)=>(x[k]=T.reduce((a,o)=>a+o.a[k],0),x),{}),b:['q','v','s'].reduce((x,k)=>(x[k]=T.reduce((a,o)=>a+o.b[k],0),x),{})}:null;
+  const cell=(o,k)=>{const d=o.b[k]-o.a[k];return `<div><span>${anNm[k]}</span><b>${esc(anFmt(k,o.a[k]))} → ${esc(anFmt(k,o.b[k]))}</b><b class="pct ${d<0?'low':d>0?'hi':''}">${d>0?'+':''}${esc(anFmt(k,d))} · ${pctS(dpc(o.a[k],o.b[k]))}</b></div>`};
+  const card=o=>`<div class="card w4"><h3>Итого: ${esc(o.g.join(' '))} <span class="of">· ${o.n} поз. · ${esc(anLab[0])} → ${esc(anLab[1])}</span></h3><div class="kv an-kv">${cell(o,'v')}${cell(o,'s')}${cell(o,'q')}</div></div>`;
+  el.innerHTML=`<div class="dash" style="margin-top:12px">${T.map(card).join('')}${all?card(all):''}</div>`}
 function anSet(f,i,iso){anP[f][i]=iso;if(anP[f][0]>anP[f][1]){if(i===0)anP[f][1]=isoD(+iso.slice(0,4),+iso.slice(5,7),mEnd(+iso.slice(0,4),+iso.slice(5,7)));else anP[f][0]=iso.slice(0,8)+'01'}}
 $('anBody').addEventListener('click',e=>{const t=e.target;const keep=()=>{const y=window.scrollY;renderAn();window.scrollTo(0,y)};
   const df=t.closest('[data-df]');if(df){const f=df.dataset.df;if(anCal&&anCal.f===f)anCal=null;else{const v=anP[f[0]][+f[1]];anCal={f,y:+v.slice(0,4),m:+v.slice(5,7)}}keep();return}
