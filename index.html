@@ -260,7 +260,7 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 .grp{padding:10px 0;border-bottom:1px solid var(--rule)}.grp:last-child{border-bottom:0}
 .gh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
 .itm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:13px;padding:5px 0;align-items:baseline}
-.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
+.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
 .thm{padding:6px 12px 10px;display:grid}
 .tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft2);border:1px solid var(--rule);border-radius:14px;padding:4px}
 #drawer .tseg button{position:relative;z-index:1;min-height:40px;padding:0 2px;text-align:center;font-size:12.5px;white-space:nowrap;border-radius:10px;color:var(--mute);display:flex;align-items:center;justify-content:center}
@@ -503,7 +503,7 @@ function parseGrouped(ws,name){
       b=(b||'Прочее').trim();a.br.set(b,(a.br.get(b)||0)+s);
       if(a.d){const rest=path.slice(1).filter(z=>!/^(бахус|сауда\s*импорт)$/i.test(z));const cat=rest[0]||'Ассортимент',brand=rest[1]||'';
         const C=a.d[client]||(a.d[client]={});const K=C[b]||(C[b]={});const G=K[cat]||(K[cat]={});const q=cols.q!=null?n0(v(r,cols.q)):0;
-        const o=G[it]||(G[it]=[0,0,brand]);o[0]+=q;o[1]+=s}
+        const o=G[it]||(G[it]=[0,0,brand,0]);o[0]+=q;o[1]+=s;if(cols.v!=null)o[3]=+((o[3]||0)+n0(v(r,cols.v))).toFixed(3)}
       let cm=a.bc.get(b);if(!cm){cm=new Map();a.bc.set(b,cm)}cm.set(client,(cm.get(client)||0)+s);
     }
   }
@@ -612,7 +612,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=48;
+const APPV=49;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -887,30 +887,31 @@ function cCard(k,pl,fa,ak,prevF,c,r){             // карточка контр
 /* ---------- точки и позиции (из отчёта 1С) ---------- */
 const cname=c=>String(c||'').replace(/\s+/g,' ').trim();
 function cxOf(x,k){                                // точки по контракту: сумма, пакеты, позиции
-  const out=[];for(const [c,C] of Object.entries(x.d||{})){const K=C[k];if(!K)continue;let s=0,n=0;const cats={};
-    for(const [g,G] of Object.entries(K)){let gs=0;for(const o of Object.values(G)){gs+=o[1];n++}cats[g]=(cats[g]||0)+gs;s+=gs}out.push({c,s,cats,n})}
+  const out=[];for(const [c,C] of Object.entries(x.d||{})){const K=C[k];if(!K)continue;let s=0,n=0,l=0;const cats={},catL={};
+    for(const [g,G] of Object.entries(K)){let gs=0,gl=0;for(const o of Object.values(G)){gs+=o[1];gl+=o[3]||0;n++}cats[g]=(cats[g]||0)+gs;catL[g]=(catL[g]||0)+gl;s+=gs;l+=gl}out.push({c,s,cats,catL,n,l})}
   return out.sort((a,b)=>b.s-a.s)}
 const baseOf=x=>Object.entries(x.cls||{}).filter(([,s])=>s>0).map(([c])=>c);
 const hasD=x=>x&&x.d&&Object.keys(x.d).length>0;
-function rowBtn(x,c,s,extra){return `<button type="button" class="pt-row" data-cl="${esc(c)}"><span class="pn">${esc(cname(c))}${extra||''}</span><span class="ps">${esc(money(s))}</span><span class="chev">›</span></button>`}
+const ltr=l=>l>0?(l>=100?fmt(Math.round(l)):String(Math.round(l*10)/10).replace('.',','))+' л':'';
+function rowBtn(x,c,s,extra,l){return `<button type="button" class="pt-row" data-cl="${esc(c)}"><span class="pn">${esc(cname(c))}${extra||''}</span><span class="ps">${esc(money(s))}${l>0?`<small class="pl">${ltr(l)}</small>`:''}</span><span class="chev">›</span></button>`}
 function renderCtr(r,x,k){
   const b=bookOf(ymOf(r),x.a);const pl=b&&b.p?b.p[k]||0:0;const bf=ctrFact(x)[k]!=null?ctrFact(x)[k]:(b&&b.f?b.f[k]:null);
   const cx=cxOf(x,k),took=cx.filter(o=>o.s>0),base=baseOf(x),tset=new Set(took.map(o=>o.c));
-  const s1c=cx.reduce((a,o)=>a+o.s,0);const fact=bf!=null?bf:s1c;const c=calc(r,x);
+  const s1c=cx.reduce((a,o)=>a+o.s,0),L1c=cx.reduce((a,o)=>a+o.l,0);const fact=bf!=null?bf:s1c;const c=calc(r,x);
   const cov=base.length?took.length/base.length*100:0;
-  const cats={};for(const o of cx)for(const [g,s] of Object.entries(o.cats)){const y=cats[g]||(cats[g]={s:0,yes:[]});y.s+=s;if(s>0)y.yes.push([o.c,s])}
+  const cats={};for(const o of cx)for(const [g,s] of Object.entries(o.cats)){const y=cats[g]||(cats[g]={s:0,l:0,yes:[]});y.s+=s;y.l+=o.catL[g]||0;if(s>0)y.yes.push([o.c,s,o.catL[g]||0])}
   const cl=Object.entries(cats).sort((a,b)=>b[1].yes.length-a[1].yes.length||b[1].s-a[1].s);
   const no=base.filter(z=>!tset.has(z)).sort((a,b)=>(x.cls[b]||0)-(x.cls[a]||0));
   $('ttl').textContent=k;$('sub').textContent=short(x.a)+' · '+ym(ymOf(r))+(r.r1c?' · 1С от '+new Date(r.r1c.at).toLocaleDateString('ru-RU'):'');
   const pc=pl>0?fact/pl*100:null;
   $('tpBody').innerHTML=`<div class="dash">
-   <div class="card w2"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">${pl?'Выполнение плана':'Факт'}</span><div class="huge">${esc(money(fact))}</div>${pl?`<div class="of">из ${esc(money(pl))}</div>`:''}${bf!=null&&Math.abs(bf-s1c)>1?`<div class="of">по отчёту 1С: ${esc(money(s1c))}</div>`:''}</div>${pc!=null?ring(pc,{size:110,c:TC[tone(pl*c.k>0?fact/(pl*c.k)*100:null)],txt:Math.round(pc)+'%',sub:'плана'}):''}</div>${pl?barH(fact,pl,c.k):''}</div>
+   <div class="card w2"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">${pl?'Выполнение плана':'Факт'}</span><div class="huge">${esc(money(fact))}</div>${L1c>0?`<div class="ltr">${ltr(L1c)}</div>`:''}${pl?`<div class="of">из ${esc(money(pl))}</div>`:''}${bf!=null&&Math.abs(bf-s1c)>1?`<div class="of">по отчёту 1С: ${esc(money(s1c))}</div>`:''}</div>${pc!=null?ring(pc,{size:110,c:TC[tone(pl*c.k>0?fact/(pl*c.k)*100:null)],txt:Math.round(pc)+'%',sub:'плана'}):''}</div>${pl?barH(fact,pl,c.k):''}</div>
    <div class="card w2"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Взяли ${esc(k)}</span><div class="huge">${took.length} <small>из ${base.length} точек</small></div><div class="of">не взяли: ${no.length}</div></div>${ring(cov,{size:110,c:TC[cov>=60?'hi':cov>=35?'mid':'low'],txt:Math.round(cov)+'%',sub:'покрытие'})}</div></div>
   </div>
   ${cl.length?`<div class="sec"><h2>Пакеты</h2><div class="glass">${cl.map(([g,y])=>{const yes=new Set(y.yes.map(z=>z[0]));const nn=base.filter(z=>!yes.has(z));const q=base.length?y.yes.length/base.length*100:0;
-    return `<details class="pk"><summary><span class="ln"><span><b>${esc(g)}</b> <span class="of">${esc(money(y.s))}</span></span><em>${y.yes.length} из ${base.length}</em><span class="track"><i class="${q>=60?'hi':q>=35?'mid':'low'}" style="width:${q.toFixed(1)}%"></i></span></span></summary>
-      <div class="pkb"><div><h4>Взяли · ${y.yes.length}</h4>${y.yes.sort((a,b)=>b[1]-a[1]).map(([z,s])=>rowBtn(x,z,s)).join('')}</div><div><h4 class="pct low">Не взяли · ${nn.length}</h4>${nn.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')||'<p class="of">Все взяли</p>'}</div></div></details>`}).join('')}</div><p class="note">Нажмите на пакет, чтобы увидеть, кто его взял, а кто нет. «Не взяли» — точки этого ТП, которые в этом месяце покупали другое, но не этот пакет.</p></div>`:''}
-  <div class="sec"><h2>Точки · ${took.length}</h2><div class="glass">${took.map(o=>rowBtn(x,o.c,o.s,`<span class="chips">${Object.entries(o.cats).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([g])=>`<span class="cp">${esc(g)}</span>`).join('')}</span>`)).join('')||'<p class="of" style="padding:12px 0">Нет отгрузок по этому контракту</p>'}</div></div>
+    return `<details class="pk"><summary><span class="ln"><span><b>${esc(g)}</b> <span class="of">${esc(money(y.s))}${y.l>0?' · '+ltr(y.l):''}</span></span><em>${y.yes.length} из ${base.length}</em><span class="track"><i class="${q>=60?'hi':q>=35?'mid':'low'}" style="width:${q.toFixed(1)}%"></i></span></span></summary>
+      <div class="pkb"><div><h4>Взяли · ${y.yes.length}</h4>${y.yes.sort((a,b)=>b[1]-a[1]).map(([z,s,l])=>rowBtn(x,z,s,'',l)).join('')}</div><div><h4 class="pct low">Не взяли · ${nn.length}</h4>${nn.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')||'<p class="of">Все взяли</p>'}</div></div></details>`}).join('')}</div><p class="note">Нажмите на пакет, чтобы увидеть, кто его взял, а кто нет. «Не взяли» — точки этого ТП, которые в этом месяце покупали другое, но не этот пакет.</p></div>`:''}
+  <div class="sec"><h2>Точки · ${took.length}</h2><div class="glass">${took.map(o=>rowBtn(x,o.c,o.s,`<span class="chips">${Object.entries(o.cats).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([g])=>`<span class="cp">${esc(g)}</span>`).join('')}</span>`,o.l)).join('')||'<p class="of" style="padding:12px 0">Нет отгрузок по этому контракту</p>'}</div></div>
   ${no.length?`<div class="sec"><details class="pk glass"><summary><span class="ln"><span><b>Не взяли ${esc(k)}</b></span><em class="pct low">${no.length}</em></span></summary><div>${no.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')}</div></details></div>`:''}`;
 }
 function renderClient(r,x,cn,el='tpBody',pre=''){
@@ -923,7 +924,7 @@ function renderClient(r,x,cn,el='tpBody',pre=''){
   const miss=Object.entries(sold).map(([k,S])=>[k,[...S].filter(g=>!(C[k]&&C[k][g]&&Object.values(C[k][g]).some(o=>o[1]>0)))]).filter(([,a])=>a.length);
   $(el).innerHTML=pre+`<div class="dash"><div class="card w4"><span class="hello">Отгружено за месяц</span><div class="huge">${esc(money(tot))}</div><div class="kv"><div><span>Контрактов</span><b>${ks.filter(o=>o.s>0).length}</b></div><div><span>Позиций</span><b>${n}</b></div><div><span>Штук</span><b>${fmt(q)}</b></div></div></div></div>
   ${ks.map(o=>`<div class="sec"><h2 class="ch2"><span>${esc(o.k)}</span><span class="of">${esc(money(o.s))}</span></h2><div class="glass">${Object.entries(o.K).sort((a,b)=>Object.values(b[1]).reduce((s,z)=>s+z[1],0)-Object.values(a[1]).reduce((s,z)=>s+z[1],0)).map(([g,G])=>
-    `<div class="grp"><div class="gh"><b>${esc(g)}</b><span class="of">${esc(money(Object.values(G).reduce((s,z)=>s+z[1],0)))}</span></div>${Object.entries(G).sort((a,b)=>b[1][1]-a[1][1]).map(([it,z])=>`<div class="itm"><span>${esc(it)}${z[2]?` <span class="of">· ${esc(z[2])}</span>`:''}</span><span class="iq">${fmt(z[0])} шт</span><span class="is">${esc(money(z[1]))}</span></div>`).join('')}</div>`).join('')}</div></div>`).join('')}
+    `<div class="grp"><div class="gh"><b>${esc(g)}</b><span class="of">${esc(money(Object.values(G).reduce((s,z)=>s+z[1],0)))}</span></div>${Object.entries(G).sort((a,b)=>b[1][1]-a[1][1]).map(([it,z])=>`<div class="itm"><span>${esc(it)}${z[2]?` <span class="of">· ${esc(z[2])}</span>`:''}</span><span class="iq">${fmt(z[0])} шт${z[3]>0?`<small class="pl">${ltr(z[3])}</small>`:''}</span><span class="is">${esc(money(z[1]))}</span></div>`).join('')}</div>`).join('')}</div></div>`).join('')}
   ${miss.length?`<div class="sec"><h2>Не берёт</h2><div class="card">${miss.map(([k,a])=>`<div><b>${esc(k)}</b><div class="chips">${a.map(g=>`<span class="cp no">${esc(g)}</span>`).join('')}</div></div>`).join('')}<p class="note" style="margin:0">Пакеты, которые этот ТП отгружает другим точкам, а сюда нет.</p></div></div>`:''}`;
 }
 
