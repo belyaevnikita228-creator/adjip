@@ -199,7 +199,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .rt-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--mute);margin:10px 2px 0}.rt-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .rt-rest{display:grid;gap:6px;margin-top:6px}.rt-mini{display:grid;grid-template-columns:20px 1fr 1.2fr 30px;gap:8px;align-items:center;font-size:13px}.rt-mini .rt-seg{margin:0}.rt-mini b{text-align:right}.rt-n{color:var(--mute);font-weight:700;text-align:center}.rt-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-list{display:grid;gap:10px;margin-top:12px}.rt-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 38px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--rule);cursor:pointer;backdrop-filter:blur(18px)}.rt-pl{font-weight:800;font-size:16px;text-align:center;color:var(--mute)}.rt-pl.top{font-size:22px}.rt-mid{display:grid;gap:1px;min-width:0}.rt-mid .of{font-size:11.5px}.rt-pts{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--mute);margin-top:4px}.rt-pts b{color:var(--ink)}.rt-big{font-size:26px;font-weight:800;min-width:40px;text-align:right}
-.rt-me2{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc) inset}.rt-mini.rt-me2{border-radius:10px;background:rgba(127,127,127,.08)}.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
+.pt-row[hidden]{display:none!important}.rt-me2{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc) inset}.rt-mini.rt-me2{border-radius:10px;background:rgba(127,127,127,.08)}.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
 .an-ctl{display:grid;gap:12px}.an-yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.an-yr select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .an-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.anm,.anq{all:unset;text-align:center;padding:8px 0;border-radius:10px;background:var(--soft2);font-size:13px;cursor:pointer}.anm[aria-pressed=true]{background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;font-weight:650}
 .an-q{display:flex;gap:6px;flex-wrap:wrap}.anq{padding:6px 10px;font-size:12px}
@@ -626,7 +626,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=67;
+const APPV=68;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -955,7 +955,7 @@ function renderCtr(r,x,k){
   ${cl.length?`<div class="sec"><h2>Пакеты</h2><div class="glass">${cl.map(([g,y])=>{const yes=new Set(y.yes.map(z=>z[0]));const nn=base.filter(z=>!yes.has(z));const q=base.length?y.yes.length/base.length*100:0;
     return `<details class="pk"><summary><span class="ln"><span><b>${esc(g)}</b> <span class="of">${esc(money(y.s))}${y.l>0?' · '+ltr(y.l):''}</span></span><em>${y.yes.length} из ${base.length}</em><span class="track"><i class="${q>=60?'hi':q>=35?'mid':'low'}" style="width:${q.toFixed(1)}%"></i></span></span></summary>
       <div class="pkb"><div><h4>Взяли · ${y.yes.length}</h4>${y.yes.sort((a,b)=>b[1]-a[1]).map(([z,s,l])=>rowBtn(x,z,s,'',l)).join('')}</div><div><h4 class="pct low">Не взяли · ${nn.length}</h4>${nn.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')||'<p class="of">Все взяли</p>'}</div></div></details>`}).join('')}</div><p class="note">Нажмите на пакет, чтобы увидеть, кто его взял, а кто нет. «Не взяли» — точки этого ТП, которые в этом месяце покупали другое, но не этот пакет.</p></div>`:''}
-  <div class="sec"><h2>Точки · ${took.length}</h2><div class="glass">${took.map(o=>rowBtn(x,o.c,o.s,`<span class="chips">${Object.entries(o.cats).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([g])=>`<span class="cp">${esc(g)}</span>`).join('')}</span>`,o.l)).join('')||'<p class="of" style="padding:12px 0">Нет отгрузок по этому контракту</p>'}</div></div>
+  <div class="sec"><h2 id="ctH" data-n="${took.length}">Точки · ${took.length}</h2>${took.length>5?`<input id="ctQ" type="search" placeholder="Поиск точки: название, ИП, пакет…" aria-label="Поиск по точкам" autocomplete="off" style="width:100%;margin:0 0 10px;box-sizing:border-box;font:inherit">`:''}<div class="glass" id="ctList">${took.map(o=>rowBtn(x,o.c,o.s,`<span class="chips">${Object.entries(o.cats).filter(([,s])=>s>0).sort((a,b)=>b[1]-a[1]).map(([g])=>`<span class="cp">${esc(g)}</span>`).join('')}</span>`,o.l)).join('')||'<p class="of" style="padding:12px 0">Нет отгрузок по этому контракту</p>'}</div></div>
   ${no.length?`<div class="sec"><details class="pk glass"><summary><span class="ln"><span><b>Не взяли ${esc(k)}</b></span><em class="pct low">${no.length}</em></span></summary><div>${no.map(z=>rowBtn(x,z,x.cls[z]||0,' <span class="of">всего у нас</span>')).join('')}</div></details></div>`:''}`;
 }
 function renderClient(r,x,cn,el='tpBody',pre=''){
@@ -1317,6 +1317,9 @@ document.addEventListener('click',e=>{if(e.target.closest('#rtOpen'))location.ha
 let prices=[],prCol=null,prCtr='',prQ='';
 const prOf=()=>prices.slice().sort((a,b)=>b.at-a.at)[0]||null;
 const tg=n=>fmt(n)+' ₸';
+document.addEventListener('input',e=>{if(e.target.id!=='ctQ')return;const q=nq(e.target.value).split(/\s+/).filter(Boolean);let n=0;
+  document.querySelectorAll('#ctList .pt-row').forEach(b=>{const v=q.every(w=>nq(b.querySelector('.pn').textContent).includes(w));b.hidden=!v;if(v)n++});
+  const h=$('ctH');if(h)h.textContent='Точки · '+(q.length?n+' из '+h.dataset.n:h.dataset.n)});
 const nq=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/["«»'`]/g,'');
 function renderPrice(){
   if(view!=='price')return;const P=prOf();$('ttl').textContent='Прайс-лист';
