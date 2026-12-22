@@ -199,7 +199,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .rt-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--mute);margin:10px 2px 0}.rt-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .rt-rest{display:grid;gap:6px;margin-top:6px}.rt-mini{display:grid;grid-template-columns:20px 1fr 1.2fr 30px;gap:8px;align-items:center;font-size:13px}.rt-mini .rt-seg{margin:0}.rt-mini b{text-align:right}.rt-n{color:var(--mute);font-weight:700;text-align:center}.rt-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-list{display:grid;gap:10px;margin-top:12px}.rt-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 38px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--rule);cursor:pointer;backdrop-filter:blur(18px)}.rt-pl{font-weight:800;font-size:16px;text-align:center;color:var(--mute)}.rt-pl.top{font-size:22px}.rt-mid{display:grid;gap:1px;min-width:0}.rt-mid .of{font-size:11.5px}.rt-pts{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--mute);margin-top:4px}.rt-pts b{color:var(--ink)}.rt-big{font-size:26px;font-weight:800;min-width:40px;text-align:right}
-.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
+.rt-me2{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc) inset}.rt-mini.rt-me2{border-radius:10px;background:rgba(127,127,127,.08)}.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
 .an-ctl{display:grid;gap:12px}.an-yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.an-yr select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .an-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.anm,.anq{all:unset;text-align:center;padding:8px 0;border-radius:10px;background:var(--soft2);font-size:13px;cursor:pointer}.anm[aria-pressed=true]{background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;font-weight:650}
 .an-q{display:flex;gap:6px;flex-wrap:wrap}.anq{padding:6px 10px;font-size:12px}
@@ -626,7 +626,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=64;
+const APPV=65;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1282,14 +1282,18 @@ const ini=a=>{const w=short(a).split(' ');return ((w[0]||'')[0]||'')+((w[1]||'')
 const rtSeg=o=>`<div class="rt-seg">${Object.keys(RT_W).filter(k=>o.W&&o.W[k]&&!(o.P[k]||{}).na).map(k=>{const p=o.P[k],w=o.W[k];return `<i style="flex:${w}" title="${RT_NM[k]}"><b style="width:${Math.max(0,Math.min(p.pts/w*100,100)).toFixed(1)}%;background:${RT_C[k]}"></b></i>`}).join('')}</div>`;
 const rtLeg=()=>`<div class="rt-leg">${Object.keys(RT_W).map(k=>`<span><i style="background:${RT_C[k]}"></i>${RT_NM[k].split(' ')[0]}</span>`).join('')}</div>`;
 function rtPod(L,cl){const t=[L[1],L[0],L[2]];return `<div class="rt-pod">${t.map((o,i)=>o?`<div class="rt-pc p${[2,1,3][i]}"${cl?` data-rt="${esc(o.k)}"`:''}><div class="rt-av" style="--c:${TC[rtTone(o.score)][1]}">${esc(ini(o.a))}<em>${RT_MED[[1,0,2][i]]}</em></div><b>${esc(short(o.a).split(' ')[0])}</b><span class="rt-sc pct ${rtTone(o.score)}">${Math.round(o.score)}</span><div class="rt-step">${[2,1,3][i]}</div></div>`:'<div></div>').join('')}</div>`}
+function rtTpL(o){return (o.list||[]).map(z=>({...z,k:key(z.a)}))}
+function rtTpRows(o,mini){const L=rtTpL(o);return L.map(z=>{const me=z.k===o.k;return mini?`<div class="rt-mini${me?' rt-me2':''}"><span class="rt-n">${z.place}</span><span class="rt-nm">${esc(short(z.a))}${me?' · вы':''}</span>${me&&!o.skip?rtSeg(o):'<span></span>'}<b class="pct ${rtTone(z.score)}">${Math.round(z.score)}</b></div>`:`<div class="rt-row${me?' rt-me2':''}"><span class="rt-pl ${z.place<=3?'top':''}">${z.place<=3?RT_MED[z.place-1]:z.place}</span><span class="rt-av sm" style="--c:${TC[rtTone(z.score)][1]}">${esc(ini(z.a))}</span><span class="rt-mid"><b>${esc(short(z.a))}${me?' · вы':''}</b><span class="of">${esc(z.ch||'')}</span>${me&&!o.skip?rtSeg(o):''}</span><span class="rt-big pct ${rtTone(z.score)}">${Math.round(z.score)}</span></div>`}).join('')}
+function rtHomeTp(o){const L=rtTpL(o);if(!L.length)return rtCard(o);
+  return `<button type="button" class="card w4 an-card rt-card" data-go-rt="rt"><h3>🏆 Рейтинг ТП <span>${o.skip?'вы вне рейтинга':`вы на ${o.place} месте из ${o.n}`}</span></h3>${rtPod(L,false)}<div class="rt-rest">${rtTpRows({...o,list:L.slice(3)},true)}</div><div class="of">${o.skip?'Все ТП →':'Мой разбор: за что получены и потеряны баллы →'}</div></button>`}
 function rtHome(){if(!can('rt')||ME)return '';const R=rtAll();if(!R||!R.out.length)return '';
   return `<button type="button" class="card w4 an-card rt-card" id="rtOpen"><h3>🏆 Рейтинг ТП <span>0–100 баллов</span></h3>${rtPod(R.out,false)}<div class="rt-rest">${R.out.slice(3).map(o=>`<div class="rt-mini"><span class="rt-n">${o.place}</span><span class="rt-nm">${esc(short(o.a))}</span>${rtSeg(o)}<b class="pct ${rtTone(o.score)}">${Math.round(o.score)}</b></div>`).join('')}</div><div class="of">Все ТП, за что баллы и КВП →</div></button>`}
 function renderRt(){
   if(view!=='rt')return;$('ttl').textContent='Рейтинг ТП';
   if(ME){const o=RT_TP;if(!o){$('sub').textContent='';$('rtBody').innerHTML='<p class="empty">Рейтинг появится после обновления данных руководителем.</p>';return}
-    const lst=(o.list||[]).length?`<div class="sec"><h2>Рейтинг ТП</h2><div class="glass">${o.list.map(z=>`<div class="ct${key(z.a)===o.k?' rt-me':''}"><div class="h"><b>${z.place}. ${esc(short(z.a))}${key(z.a)===o.k?' · вы':''} <span class="of">${esc(z.ch||'')}</span></b><span class="pc ${rtTone(z.score)}">${z.score}</span></div></div>`).join('')}</div></div>`:'';
-    if(o.skip){$('sub').textContent='';$('rtBody').innerHTML=`<div class="card" style="margin-top:14px">Вы пока вне рейтинга: ${esc(o.skip)}.</div>`+lst;return}
-    $('sub').textContent='Визиты '+(o.per||'');$('rtBody').innerHTML=rtDetail(o)+lst;return}
+    const L=rtTpL(o);const lst=L.length?`<div class="card rt-card" style="margin-top:14px">${rtPod(L,false)}</div><div class="rt-list">${rtTpRows(o,false)}</div>`:'';
+    if(o.skip){$('sub').textContent='';$('rtBody').innerHTML=lst+`<div class="card sec">Вы пока вне рейтинга: ${esc(o.skip)}.</div>`;return}
+    $('sub').textContent='Визиты '+(o.per||'');$('rtBody').innerHTML=lst+`<div class="sec"><h2>Мой разбор</h2></div>`+rtDetail(o);return}
   const R=can('rt')?rtAll():null;
   if(!R){$('sub').textContent='';$('rtBody').innerHTML='<p class="empty">Для рейтинга нужны отчёт 1С и КВП.</p>';return}
   $('sub').textContent=`${ym(ymOf(cur))} · визиты ${kvpPer(R.K)}`;
@@ -1475,7 +1479,7 @@ function renderTP(){
   $('tpBody').innerHTML=`
     <div class="dash"><div class="card w4">${r.nofact?`<div class="of">План на месяц</div><div class="huge">${esc(money(c.plan))}</div><div class="sm"><span>Факт появится после загрузки отчёта 1С</span></div>`:c.pct!=null?`<div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Выполнение плана месяца</span><div class="huge">${esc(money(c.fact))}</div><div class="of">из ${esc(money(c.plan))}</div></div>${ring(c.pct,{size:124,sw:11,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',sub:'плана'})}</div>${barH(c.fact,c.plan,c.k)}<div class="sm"><span>Белая черта: текущий план на сегодня</span></div>`:`<div class="huge">${esc(money(c.fact))}</div><div class="of">План на этот месяц не задан</div>`}</div></div>
     <div class="tiles">${tiles.map(([t,v,cl])=>`<div class="tile"><span>${t}</span><b class="${cl||''}">${esc(v)}</b></div>`).join('')}</div>
-    ${(()=>{const o=ME?RT_TP:(can('rt')?rtFor(x.a):null);return o?`<div class="dash sec">${rtCard(o)}</div>`:''})()}
+    ${(()=>{const o=ME?RT_TP:(can('rt')?rtFor(x.a):null);return o?`<div class="dash sec">${ME?rtHomeTp(o):rtCard(o)}</div>`:''})()}
     ${ddHtml(r,x)}
     ${ks.length?`<div class="sec"><h2>По контрактам</h2><div class="glass">${ks.map(ctr1).join('')}</div></div>`:''}
     ${mr.length>1?`<div class="sec"><h2>По месяцам</h2><div class="glass">${mr.slice().reverse().map(mrow).join('')}</div></div>`:''}
