@@ -621,7 +621,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=60;
+const APPV=61;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1244,7 +1244,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#kvpOpen'))location.h
 
 /* ---------- Рейтинг ТП (0–100): продажи, посещения, АКБ, время, качество визитов ---------- */
 const RT_W={sales:40,visits:30,akb:10,time:10,qual:10};   // веса — менять здесь
-const RT_START=9*60,RT_END=16*60;                       // старт не позже 9:00, маршрут не раньше 16:00
+const RT_START=9*60+5,RT_END=16*60;                     // старт не позже 9:05 (допуск Leonid), маршрут не раньше 16:00
 const RT_NOTIME=ch=>/^хорека$/i.test(String(ch||'').trim());   // ХоРеКа: время дня не считается
 const RT_NM={sales:'План продаж',visits:'Посещение ТТ',akb:'АКБ по маршруту',time:'Начало и конец дня',qual:'Качество визитов'};
 function rtAll(){const r=cur,K=kvpOf();if(!r||!K)return null;const out=[],skip=[];
@@ -1257,8 +1257,8 @@ function rtAll(){const r=cur,K=kvpOf();if(!r||!K)return null;const out=[],skip=[
     P.visits={v:kc.pct,pts:RT_W.visits*kc.pct/100,txt:`посещено ${kc.F} из ${kc.P} плановых визитов, не посещено ${kc.P-kc.F}`};
     const route=new Set();for(const z of kx.r)if(z[2]!=null&&z[0]<=K.ud)route.add(nrm(z[1]));const bought=new Set(Object.entries(x.cls||{}).filter(([,s])=>s>0).map(([c])=>nrm(c)));
     const nb=[...route].filter(z=>bought.has(z)).length;const ak=route.size?nb/route.size*100:0;P.akb={v:ak,pts:RT_W.akb*ak/100,txt:`купили ${nb} из ${route.size} точек маршрута`};
-    if(!nt){const ds=kc.days.filter(o=>o.p&&o.s!=null);const okS=ds.filter(o=>o.s<=RT_START).length,okE=ds.filter(o=>o.e>=RT_END).length;const v=ds.length?(okS+okE)/(2*ds.length)*100:0;
-      P.time={v,pts:RT_W.time*v/100,txt:`начал до 9:00 в ${okS} из ${ds.length} дней, закончил не раньше 16:00 в ${okE} из ${ds.length}`}}
+    if(!nt){const ds=kc.days.filter(o=>o.p&&o.s!=null);const okS=ds.filter(o=>o.s<RT_START+1).length,okE=ds.filter(o=>o.e>=RT_END).length;const v=ds.length?(okS+okE)/(2*ds.length)*100:0;
+      P.time={v,pts:RT_W.time*v/100,txt:`начал до 9:05 в ${okS} из ${ds.length} дней, закончил не раньше 16:00 в ${okE} из ${ds.length}`}}
     else P.time={na:1,txt:'для ХоРеКа не считается, баллы пересчитаны на 100'};
     const nn=nt?0:kc.night;const pen=Math.min(1,kc.bs/20+Math.min(.5,nn*.05));P.qual={v:(1-pen)*100,pts:RT_W.qual*(1-pen),txt:`отметок «пачкой» ${kc.burst} (${Math.round(kc.bs)}%)${nt?'':`, ночью ${kc.night}`}`};
     let s=0,w=0;for(const [k,p] of Object.entries(P)){if(p.na)continue;s+=p.pts;w+=RT_W[k]}
@@ -1276,7 +1276,7 @@ function renderRt(){
   if(!o){$('rtBody').innerHTML=`<div class="cards" style="padding-top:14px">${R.out.map((z,i)=>`<button type="button" class="tpc" data-rt="${esc(z.k)}"><span class="info"><span><span class="nm">${i+1}. ${esc(short(z.a))}</span><span class="ch">${esc(z.ch||'')}</span></span><span><span class="big">${Math.round(z.score)}</span> <span class="of">из 100</span></span></span>${ring(z.score,{size:64,sw:7,c:TC[rtTone(z.score)],txt:String(Math.round(z.score))})}<div class="bar"><i class="${rtTone(z.score)}" style="width:${Math.min(z.score,100).toFixed(1)}%"></i></div><span class="sm">${parts(z)}</span></button>`).join('')}</div>
     ${R.skip.length?`<div class="sec"><h2>Вне рейтинга</h2><div class="card">${R.skip.map(z=>`<div><b>${esc(short(z.a))}</b> <span class="of">— ${esc(z.why)}</span></div>`).join('')}</div></div>`:''}
     <div class="sec"><button type="button" class="pt-row" data-go="kvp"><span class="pn">КВП по всем ТП: посещения и ритм дня</span><span></span><span class="chev">›</span></button></div>
-    <p class="note">Баллы: ${Object.entries(RT_W).map(([k,w])=>RT_NM[k]+' — '+w).join(', ')}. Продажи — факт к текущему плану (по рабочим дням). Посещение — % плановых визитов по маршруту (освобождённые дни не считаются). АКБ — доля точек маршрута, купивших в этом месяце. Время — старт до 9:00 и конец маршрута не раньше 16:00 (для ХоРеКа не считается, баллы пересчитаны на 100). Качество — минус за отметки «пачкой» (5+ за 5 минут) и ночные отметки. Времени в точке в отчёте 1С нет.</p>`;return}
+    <p class="note">Баллы: ${Object.entries(RT_W).map(([k,w])=>RT_NM[k]+' — '+w).join(', ')}. Продажи — факт к текущему плану (по рабочим дням). Посещение — % плановых визитов по маршруту (освобождённые дни не считаются). АКБ — доля точек маршрута, купивших в этом месяце. Время — старт до 9:05 и конец маршрута не раньше 16:00 (для ХоРеКа не считается, баллы пересчитаны на 100). Качество — минус за отметки «пачкой» (5+ за 5 минут) и ночные отметки. Времени в точке в отчёте 1С нет.</p>`;return}
   $('ttl').textContent=short(o.a);const pl=R.out.indexOf(o)+1;
   $('rtBody').innerHTML=`<div class="dash" style="margin-top:14px"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Рейтинг · ${pl} место из ${R.out.length}</span><div class="huge">${Math.round(o.score)} <small>из 100</small></div><div class="of">${esc(o.ch||'')}</div></div>${ring(o.score,{size:110,c:TC[rtTone(o.score)],txt:String(Math.round(o.score)),sub:'баллов'})}</div></div></div>
     <div class="sec"><h2>Из чего складывается</h2><div class="glass">${Object.keys(RT_W).map(k=>{const p=o.P[k];return `<div class="ct"><div class="h"><b>${RT_NM[k]}</b>${p.na?'<span class="of">не считается</span>':`<span class="pc ${rtTone(p.v)}">${(Math.round(p.pts*10)/10).toString().replace('.',',')} из ${RT_W[k]}</span>`}</div>${p.na?'':`<div class="bar"><i class="${rtTone(p.v)}" style="width:${Math.max(0,Math.min(p.v,100)).toFixed(1)}%"></i></div>`}<div class="sm"><span>${esc(p.txt)}</span>${!p.na&&p.pts<RT_W[k]-0.05?`<span>Потеряно <b class="pct low">${(Math.round((RT_W[k]-p.pts)*10)/10).toString().replace('.',',')}</b></span>`:''}</div></div>`}).join('')}</div></div>
