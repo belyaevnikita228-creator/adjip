@@ -445,8 +445,11 @@ let pdts=[],ans=[];
 let reports=[], cur=null, plans={}, sortBy='s', open=null, pending=null;
 let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 // временные логины «как у СВ» (только просмотр): данные им раздаёт приложение СВ через tp_data; pin — закреплённая версия приложения
-const VIEWERS={'shef@tp.local':{n:'Шеф',pin:'shef'},'renat@tp.local':{n:'Ренат'},'ilya@tp.local':{n:'Илья'}};const VW_AGENT='@СВ';
-const PIN_URL={shef:'https://belyaevnikita228-creator.github.io/adjip/shef/'};   // VIEWAS — СВ смотрит приложение глазами ТП   // ME — ФИО ТП, если вошёл торговый представитель (видит только свои цифры)
+// lim — урезанный набор: видит только разделы из BASE_FEATS (всё, что было на v57); новые разделы ему не показываются и их данные ему не отдаются
+const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат'},'ilya@tp.local':{n:'Илья'}};const VW_AGENT='@СВ';
+const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
+const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
+function can(f){if(!VIEWER)return true;const v=vwOf(cloud.cfg.email);return !(v&&v.lim)||BASE_FEATS.has(f)}   // новые разделы: if(!can('rating')) не показывать   // VIEWAS — СВ смотрит приложение глазами ТП   // ME — ФИО ТП, если вошёл торговый представитель (видит только свои цифры)
 
 /* ---------- parsing helpers ---------- */
 const norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 \-]/g,' ').replace(/\s+/g,' ').trim();
@@ -616,7 +619,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=57;
+const APPV=58;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -643,7 +646,7 @@ const cloud=({
   putReport(rep){return this.api('reports',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id:rep.id,at:rep.at,data:rep})})},
   putPlans(){return this.api('plans',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({data:plans})})},
   async role(){const r=await this.api('rpc/my_role',{method:'POST',body:'{}'}).catch(e=>{if(e.auth)throw e;return null});
-    if(!r)return;ADMIN=!!r.admin;VIEWER=!ADMIN&&r.agent===VW_AGENT;ME=!ADMIN&&!VIEWER&&r.agent?r.agent:null;this.cfg.me=ME;this.cfg.admin=ADMIN;this.cfg.viewer=VIEWER;this.save();pinGo()},
+    if(!r)return;ADMIN=!!r.admin;VIEWER=!ADMIN&&r.agent===VW_AGENT;ME=!ADMIN&&!VIEWER&&r.agent?r.agent:null;this.cfg.me=ME;this.cfg.admin=ADMIN;this.cfg.viewer=VIEWER;this.save()},
   async pullTP(){const rs=await this.api('tp_data?select=data&limit=1');const d=rs[0]&&rs[0].data;
     if(!d)throw Object.assign(new Error('руководитель ещё не открыл приложение после добавления вашего логина'),{empty:1});
     const o=lsGet();o.tp=d;lsSet(o);useTP(d);this.synced=Date.now()},
@@ -651,7 +654,7 @@ const cloud=({
     const vw=Object.keys(VIEWERS).map(email=>({email,agent:VW_AGENT}));await this.api('tp_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(vw)}).catch(e=>console.warn('viewers',e));
     const us=await this.api('tp_users?select=email,agent').catch(()=>[]);LOGINS=us.map(u=>key(u.agent));asFill();if(!us.length)return;
     const done=JSON.parse(localStorage.getItem('tp-pub')||'{}');
-    for(const u of us){const d=u.agent===VW_AGENT?svSnap():sliceFor(u.agent);if(!d)continue;const js=JSON.stringify(d);const h=js.length+':'+hash(js);if(done[u.email]===h)continue;
+    for(const u of us){const d=u.agent===VW_AGENT?svSnap(u.email):sliceFor(u.agent);if(!d)continue;const js=JSON.stringify(d);const h=js.length+':'+hash(js);if(done[u.email]===h)continue;
       await this.api('tp_data',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({email:u.email,at:Date.now(),data:d})});done[u.email]=h}
     localStorage.setItem('tp-pub',JSON.stringify(done))},
   async pull(){
@@ -685,8 +688,9 @@ function viewAs(agent){                         // СВ: показать при
 function asFill(){$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;const v=$('asSel').value;
   $('asSel').innerHTML='<option value="">Я — супервайзер (всё)</option>'+TEAM.map(t=>`<option value="${esc(t[0])}">${esc(t[2]||t[0])}${LOGINS.includes(key(t[0]))?' · есть логин':''}</option>`).join('');$('asSel').value=VIEWAS||v||''}
 let LOGINS=[];
-function svSnap(){const o=lsGet();return {v:1,sv:1,reports:o.reports||[],plans}}
-function pinGo(){const p=(VIEWERS[(cloud.cfg.email||'').toLowerCase()]||{}).pin;const u=p&&PIN_URL[p];if(u&&!location.href.startsWith(u))location.replace(u)}
+const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
+function svSnap(email){const o=lsGet();const v=vwOf(email);let R=o.reports||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
+  return {v:1,sv:1,reports:R,plans}}
 function useTP(d){if(d.sv){VIEWER=true;ME=null;split(d.reports||[]);plans=d.plans||{};document.documentElement.classList.remove('tpmode');cur=bookReport()||reports[0]||null;if(view==='pf'||!view)route();render();return}
   ans=d.an||[];ME=d.me;plans=d.plans||{};reports=d.rep?[d.rep]:[];pdts=d.pdt?[d.pdt]:[];pdzs=d.pdz||[];prices=d.price?[d.price]:[];cur=bookReport()||reports[0]||null;
   document.documentElement.classList.add('tpmode');if(view==='pf'||!view)route();render()}
@@ -1497,7 +1501,7 @@ function bookReport(){                           // главный источн�
 function start(){cur=bookReport()||reports[0]||null;render()}
 let ss='';try{ss=sessionStorage.getItem('tp-s')||''}catch(_){}
 if(cloud.cfg.remember===false&&!ss){cloud.cfg.refresh=null;cloud.cfg.access=null;cloud.save()}
-ADMIN=!!cloud.cfg.admin;VIEWER=!!cloud.cfg.viewer;if(cloud.on())pinGo();useLocal();route();status();asFill();if(cloud.on())sync();else showLogin();
+ADMIN=!!cloud.cfg.admin;VIEWER=!!cloud.cfg.viewer;useLocal();route();status();asFill();if(cloud.on())sync();else showLogin();
 $('l_eye').onclick=()=>{const i=$('l_pass');const on=i.type==='password';i.type=on?'text':'password';$('l_eye').setAttribute('aria-pressed',on);$('l_eye').setAttribute('aria-label',on?'Скрыть пароль':'Показать пароль');$('l_eye').querySelector('.sl').style.display=on?'none':''};
 if(window.Android&&Android.ready)Android.ready();
 }
