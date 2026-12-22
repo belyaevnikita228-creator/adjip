@@ -194,7 +194,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .cal-m{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.cal-m button{padding:9px 4px}.cal-m button.tod{box-shadow:inset 0 0 0 2px var(--ok)}.cal-m button.sel{background:var(--ink2);color:var(--bg);font-weight:650}
 .per{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4px 6px}.per .pl{grid-column:1/4;color:var(--mute);font-size:12.5px}
 .dfld{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--soft);font-variant-numeric:tabular-nums;font-size:14px}.dfld.on{border-color:var(--amber)}.dfld svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.7}
-.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
+.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
 .an-ctl{display:grid;gap:12px}.an-yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.an-yr select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .an-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.anm,.anq{all:unset;text-align:center;padding:8px 0;border-radius:10px;background:var(--soft2);font-size:13px;cursor:pointer}.anm[aria-pressed=true]{background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;font-weight:650}
 .an-q{display:flex;gap:6px;flex-wrap:wrap}.anq{padding:6px 10px;font-size:12px}
@@ -621,7 +621,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=62;
+const APPV=63;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -681,9 +681,9 @@ function sliceFor(agent){                          // всё, что нужно 
   if(pr){const ci=pr.cols.findIndex(c=>/приход/i.test(c));if(ci>=0)pr={...pr,cols:pr.cols.filter((_,i)=>i!==ci),items:pr.items.map(it=>it.filter((_,i)=>i!==4+ci))}}   // приходную цену ТП не видят
   return {v:1,me:(TEAM.find(t=>key(t[0])===k)||[agent])[0],m,plans:{__m:pm,__mt:plans.__mt||0,__sv:plans.__sv},
     rep:rr?{id:'tp-'+m,at:rr.at,from:rr.from,to:rr.to,kind:rr.kind,name:rr.name,has:rr.has,akb:0,agents:x?[x]:[],...(()=>{const pr=r1c(m,true);return pr?{pat:pr.at,px:pr.agents.find(a=>key(a.a)===k)||{a:agent,s:0,v:0,d:{}}}:{}})()}:null,
-    pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr}}
+    pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr,rt:(()=>{try{return rtFor(agent)}catch(e){return null}})()}}
 function viewAs(agent){                         // СВ: показать приложение так, как его видит ТП
-  if(!agent){if(SVS){({plans,reports,pdts,pdzs,prices,ans}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');$('asSel').value='';cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
+  if(!agent){RT_TP=null;if(SVS){({plans,reports,pdts,pdzs,prices,ans}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');$('asSel').value='';cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
   if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans};else({plans,reports,pdts,pdzs,prices,ans}=SVS);
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');$('asSel').value=agent;useTP(d);location.hash='tp/'+encodeURIComponent(key(d.me))}
@@ -694,7 +694,7 @@ const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
 function svSnap(email){const o=lsGet();const v=vwOf(email);let R=o.reports||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
   return {v:1,sv:1,reports:R,plans}}
 function useTP(d){if(d.sv){VIEWER=true;ME=null;split(d.reports||[]);plans=d.plans||{};document.documentElement.classList.remove('tpmode');cur=bookReport()||reports[0]||null;if(view==='pf'||!view)route();render();return}
-  ans=d.an||[];kvps=[];ME=d.me;plans=d.plans||{};reports=d.rep?[d.rep]:[];pdts=d.pdt?[d.pdt]:[];pdzs=d.pdz||[];prices=d.price?[d.price]:[];cur=bookReport()||reports[0]||null;
+  ans=d.an||[];kvps=[];RT_TP=d.rt||null;ME=d.me;plans=d.plans||{};reports=d.rep?[d.rep]:[];pdts=d.pdt?[d.pdt]:[];pdzs=d.pdz||[];prices=d.price?[d.price]:[];cur=bookReport()||reports[0]||null;
   document.documentElement.classList.add('tpmode');if(view==='pf'||!view)route();render()}
 function status(err){
   let t;
@@ -1265,12 +1265,21 @@ function rtAll(){const r=cur,K=kvpOf();if(!r||!K)return null;const out=[],skip=[
     const nn=nt?0:kc.night;const pen=Math.min(1,kc.bs/20+Math.min(.5,nn*.05));P.qual={v:(1-pen)*100,pts:W.qual*(1-pen),txt:`отметок «пачкой» ${kc.burst} (${Math.round(kc.bs)}%)${nt?'':`, ночью ${kc.night}`}`};
     let s=0,w=0;for(const [k,p] of Object.entries(P)){if(p.na||!W[k])continue;s+=p.pts;w+=W[k]}
     out.push({a:nm,k:key(nm),ch,W,P,score:w?s/w*100:0,c,kc})}
-  out.sort((a,b)=>b.score-a.score);return {out,skip,K}}
+  out.sort((a,b)=>b.score-a.score);out.forEach((o,i)=>{o.place=i+1;o.n=out.length});return {out,skip,K}}
+let RT_TP=null;   // ТП: только свой рейтинг (разбор чужих в срез не попадает)
+function rtFor(agent){const R=rtAll();if(!R)return null;const k=key(cleanName(agent));const list=R.out.map(z=>({a:z.a,ch:z.ch,score:Math.round(z.score),place:z.place}));   // коллеги: только имя, место и итог
+  const o=R.out.find(z=>z.k===k);if(o)return {a:o.a,k:o.k,ch:o.ch,W:o.W,P:o.P,score:o.score,place:o.place,n:o.n,per:kvpPer(R.K),at:Date.now(),list};const sk=R.skip.find(z=>key(z.a)===k);return sk?{a:sk.a,k,ch:sk.ch,skip:sk.why,n:R.out.length,list}:null}
+function rtCard(o){if(!o)return '';const go=ME?'rt':'rt/'+encodeURIComponent(o.k);return o.skip?`<div class="card w4"><h3>Рейтинг ТП</h3><div class="of">Пока вне рейтинга: ${esc(o.skip)}.</div></div>`:`<button type="button" class="card w4 an-card" data-go-rt="${esc(go)}"><h3>${ME?'Мой рейтинг':'Рейтинг'} <span>${o.place} место из ${o.n}</span></h3><div class="ringwrap"><div style="display:grid;gap:4px"><div class="huge">${Math.round(o.score)} <small>из 100</small></div><div class="of">За что получены и потеряны баллы →</div></div>${ring(o.score,{size:80,sw:8,c:TC[rtTone(o.score)],txt:String(Math.round(o.score))})}</div></button>`}
 const rtTone=s=>s>=80?'hi':s>=60?'mid':'low';
 function rtHome(){if(!can('rt')||ME)return '';const R=rtAll();if(!R||!R.out.length)return '';
   return `<button type="button" class="card w4 an-card" id="rtOpen"><h3>Рейтинг ТП <span>0–100 · продажи, визиты, АКБ, время</span></h3><div class="lines">${R.out.slice(0,3).map((o,i)=>`<div class="ln"><span><b>${i+1}. ${esc(short(o.a))}</b></span><em class="pct ${rtTone(o.score)}">${Math.round(o.score)}</em></div>`).join('')}</div><div class="of">Все ТП, баллы по показателям и КВП →</div></button>`}
 function renderRt(){
-  if(view!=='rt')return;$('ttl').textContent='Рейтинг ТП';const R=can('rt')&&!ME?rtAll():null;
+  if(view!=='rt')return;$('ttl').textContent='Рейтинг ТП';
+  if(ME){const o=RT_TP;if(!o){$('sub').textContent='';$('rtBody').innerHTML='<p class="empty">Рейтинг появится после обновления данных руководителем.</p>';return}
+    const lst=(o.list||[]).length?`<div class="sec"><h2>Рейтинг ТП</h2><div class="glass">${o.list.map(z=>`<div class="ct${key(z.a)===o.k?' rt-me':''}"><div class="h"><b>${z.place}. ${esc(short(z.a))}${key(z.a)===o.k?' · вы':''} <span class="of">${esc(z.ch||'')}</span></b><span class="pc ${rtTone(z.score)}">${z.score}</span></div></div>`).join('')}</div></div>`:'';
+    if(o.skip){$('sub').textContent='';$('rtBody').innerHTML=`<div class="card" style="margin-top:14px">Вы пока вне рейтинга: ${esc(o.skip)}.</div>`+lst;return}
+    $('sub').textContent='Визиты '+(o.per||'');$('rtBody').innerHTML=rtDetail(o)+lst;return}
+  const R=can('rt')?rtAll():null;
   if(!R){$('sub').textContent='';$('rtBody').innerHTML='<p class="empty">Для рейтинга нужны отчёт 1С и КВП.</p>';return}
   $('sub').textContent=`${ym(ymOf(cur))} · визиты ${kvpPer(R.K)}`;
   const parts=o=>Object.keys(RT_W).map(k=>{const p=o.P[k];return p.na||!o.W[k]?`<span>${RT_NM[k].split(' ')[0]} <b class="of">—</b></span>`:`<span>${RT_NM[k].split(' ')[0]} <b>${Math.round(p.pts)}/${o.W[k]}</b></span>`}).join('');
@@ -1279,13 +1288,14 @@ function renderRt(){
     ${R.skip.length?`<div class="sec"><h2>Вне рейтинга</h2><div class="card">${R.skip.map(z=>`<div><b>${esc(short(z.a))}</b> <span class="of">— ${esc(z.why)}</span></div>`).join('')}</div></div>`:''}
     <div class="sec"><button type="button" class="pt-row" data-go="kvp"><span class="pn">КВП по всем ТП: посещения и ритм дня</span><span></span><span class="chev">›</span></button></div>
     <p class="note">Баллы по каналам (продажи / посещение / АКБ / время / качество): ${RT_WCH.map(([re,w])=>({'/категория\\s*а/i':'Категория А','/^хорека$/i':'ХоРеКа','/бц|регион/i':'БЦ и Регион'}[String(re)]||String(re))+' — '+[w.sales,w.visits,w.akb,w.time||'не считается',w.qual].join(' / ')).join('; ')}. Продажи — факт к текущему плану (по рабочим дням). Посещение — % плановых визитов по маршруту (освобождённые дни не считаются). АКБ — доля точек маршрута, купивших в этом месяце. Время — старт до 9:05 и конец маршрута не раньше 16:00 (для ХоРеКа не считается). Качество — минус за отметки «пачкой» (5+ за 5 минут) и ночные отметки. Времени в точке в отчёте 1С нет.</p>`;return}
-  $('ttl').textContent=short(o.a);const pl=R.out.indexOf(o)+1;
-  $('rtBody').innerHTML=`<div class="dash" style="margin-top:14px"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Рейтинг · ${pl} место из ${R.out.length}</span><div class="huge">${Math.round(o.score)} <small>из 100</small></div><div class="of">${esc(o.ch||'')}</div></div>${ring(o.score,{size:110,c:TC[rtTone(o.score)],txt:String(Math.round(o.score)),sub:'баллов'})}</div></div></div>
-    <div class="sec"><h2>Из чего складывается <span class="of">баллы канала «${esc(o.ch||'')}»</span></h2><div class="glass">${Object.keys(RT_W).map(k=>{const p=o.P[k];if(!o.W[k]&&!p.na)p.na=1;return `<div class="ct"><div class="h"><b>${RT_NM[k]}</b>${p.na?'<span class="of">не считается</span>':`<span class="pc ${rtTone(p.v)}">${(Math.round(p.pts*10)/10).toString().replace('.',',')} из ${o.W[k]}</span>`}</div>${p.na?'':`<div class="bar"><i class="${rtTone(p.v)}" style="width:${Math.max(0,Math.min(p.v,100)).toFixed(1)}%"></i></div>`}<div class="sm"><span>${esc(p.txt)}</span>${!p.na&&p.pts<o.W[k]-0.05?`<span>Потеряно <b class="pct low">${(Math.round((o.W[k]-p.pts)*10)/10).toString().replace('.',',')}</b></span>`:''}</div></div>`}).join('')}</div></div>
-    <div class="sec"><div class="glass"><button type="button" class="pt-row" data-go="kvp/${esc(encodeURIComponent(o.k))}"><span class="pn">КВП: посещения, ритм дня, непосещённые точки</span><span></span><span class="chev">›</span></button><button type="button" class="pt-row" data-go="tp/${esc(encodeURIComponent(o.k))}"><span class="pn">Продажи и план</span><span></span><span class="chev">›</span></button></div></div>`;
+  $('ttl').textContent=short(o.a);$('rtBody').innerHTML=rtDetail(o);
 }
+function rtDetail(o){const pl=o.place;
+  return `<div class="dash" style="margin-top:14px"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Рейтинг · ${pl} место из ${o.n}</span><div class="huge">${Math.round(o.score)} <small>из 100</small></div><div class="of">${esc(o.ch||'')}</div></div>${ring(o.score,{size:110,c:TC[rtTone(o.score)],txt:String(Math.round(o.score)),sub:'баллов'})}</div></div></div>
+    <div class="sec"><h2>Из чего складывается <span class="of">баллы канала «${esc(o.ch||'')}»</span></h2><div class="glass">${Object.keys(RT_W).map(k=>{const p=o.P[k];if(!o.W[k]&&!p.na)p.na=1;return `<div class="ct"><div class="h"><b>${RT_NM[k]}</b>${p.na?'<span class="of">не считается</span>':`<span class="pc ${rtTone(p.v)}">${(Math.round(p.pts*10)/10).toString().replace('.',',')} из ${o.W[k]}</span>`}</div>${p.na?'':`<div class="bar"><i class="${rtTone(p.v)}" style="width:${Math.max(0,Math.min(p.v,100)).toFixed(1)}%"></i></div>`}<div class="sm"><span>${esc(p.txt)}</span>${!p.na&&p.pts<o.W[k]-0.05?`<span>Потеряно <b class="pct low">${(Math.round((o.W[k]-p.pts)*10)/10).toString().replace('.',',')}</b></span>`:''}</div></div>`}).join('')}</div></div>
+    <div class="sec"><div class="glass">${ME?'':`<button type="button" class="pt-row" data-go="kvp/${esc(encodeURIComponent(o.k))}"><span class="pn">КВП: посещения, ритм дня, непосещённые точки</span><span></span><span class="chev">›</span></button>`}<button type="button" class="pt-row" data-go="tp/${esc(encodeURIComponent(o.k))}"><span class="pn">Продажи и план</span><span></span><span class="chev">›</span></button></div></div>`;}
 $('rtBody').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(b){location.hash='rt/'+encodeURIComponent(b.dataset.rt);return}const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
-document.addEventListener('click',e=>{if(e.target.closest('#rtOpen'))location.hash='rt'});
+document.addEventListener('click',e=>{if(e.target.closest('#rtOpen'))location.hash='rt';const g=e.target.closest('[data-go-rt]');if(g)location.hash=g.dataset.goRt});
 
 /* ---------- прайс-лист и калькулятор скидки ---------- */
 let prices=[],prCol=null,prCtr='',prQ='';
@@ -1453,6 +1463,7 @@ function renderTP(){
   $('tpBody').innerHTML=`
     <div class="dash"><div class="card w4">${r.nofact?`<div class="of">План на месяц</div><div class="huge">${esc(money(c.plan))}</div><div class="sm"><span>Факт появится после загрузки отчёта 1С</span></div>`:c.pct!=null?`<div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Выполнение плана месяца</span><div class="huge">${esc(money(c.fact))}</div><div class="of">из ${esc(money(c.plan))}</div></div>${ring(c.pct,{size:124,sw:11,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',sub:'плана'})}</div>${barH(c.fact,c.plan,c.k)}<div class="sm"><span>Белая черта: текущий план на сегодня</span></div>`:`<div class="huge">${esc(money(c.fact))}</div><div class="of">План на этот месяц не задан</div>`}</div></div>
     <div class="tiles">${tiles.map(([t,v,cl])=>`<div class="tile"><span>${t}</span><b class="${cl||''}">${esc(v)}</b></div>`).join('')}</div>
+    ${(()=>{const o=ME?RT_TP:(can('rt')?rtFor(x.a):null);return o?`<div class="dash sec">${rtCard(o)}</div>`:''})()}
     ${ddHtml(r,x)}
     ${ks.length?`<div class="sec"><h2>По контрактам</h2><div class="glass">${ks.map(ctr1).join('')}</div></div>`:''}
     ${mr.length>1?`<div class="sec"><h2>По месяцам</h2><div class="glass">${mr.slice().reverse().map(mrow).join('')}</div></div>`:''}
