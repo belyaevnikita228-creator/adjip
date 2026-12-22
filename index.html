@@ -260,7 +260,7 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 .grp{padding:10px 0;border-bottom:1px solid var(--rule)}.grp:last-child{border-bottom:0}
 .gh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
 .itm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:13px;padding:5px 0;align-items:baseline}
-.dd-h{display:grid;gap:2px;padding:12px 0 8px;border-bottom:1px solid var(--rule)}.dd-h b{font-size:20px}.dd-it{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
+.dd-h{display:grid;gap:2px;padding:12px 0 8px;border-bottom:1px solid var(--rule)}.dd-h b{font-size:20px}.dd-pt{border-bottom:1px solid var(--rule)}.dd-pt>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;cursor:pointer}.dd-pt>summary::-webkit-details-marker{display:none}.dd-pt>summary .pn{font-weight:600}.dd-pt>summary .ps{text-align:right}.dd-pt[open]>summary .chev{transform:rotate(90deg)}.dd-pt[open] .dd-it{display:none}.dd-its{padding:0 0 10px 10px;border-left:2px solid var(--rule);margin-bottom:8px}.dd-open{border:0!important;padding-top:8px!important}.dd-it{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
 .thm{padding:6px 12px 10px;display:grid}
 .tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft2);border:1px solid var(--rule);border-radius:14px;padding:4px}
 #drawer .tseg button{position:relative;z-index:1;min-height:40px;padding:0 2px;text-align:center;font-size:12.5px;white-space:nowrap;border-radius:10px;color:var(--mute);display:flex;align-items:center;justify-content:center}
@@ -613,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=52;
+const APPV=53;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -872,7 +872,7 @@ function dayDiff(r,a){                            // «последние зая
   const flat=D=>{const o={};for(const [c,C] of Object.entries(D||{}))for(const K of Object.values(C))for(const G of Object.values(K))for(const [it,z] of Object.entries(G)){const y=(o[c]||(o[c]={}))[it]||(o[c][it]=[0,0,0]);y[0]+=z[0];y[1]+=z[1];y[2]+=z[3]||0}return o};
   const A=flat(x.d),B=flat(xp.d);const hasL=Object.values(xp.d||{}).some(C=>Object.values(C).some(K=>Object.values(K).some(G=>Object.values(G).some(z=>z.length>3))));
   const pts=[];for(const c of new Set([...Object.keys(A),...Object.keys(B)])){const I=A[c]||{},J=B[c]||{};let ds=0,dl=0;const its=[];
-    for(const it of new Set([...Object.keys(I),...Object.keys(J)])){const u=I[it]||[0,0,0],w=J[it]||[0,0,0];const dq=u[0]-w[0],d1=u[1]-w[1],d2=u[2]-w[2];if(Math.abs(d1)<1&&!dq)continue;ds+=d1;dl+=d2;its.push([it,dq,d1])}
+    for(const it of new Set([...Object.keys(I),...Object.keys(J)])){const u=I[it]||[0,0,0],w=J[it]||[0,0,0];const dq=u[0]-w[0],d1=u[1]-w[1],d2=u[2]-w[2];if(Math.abs(d1)<1&&!dq)continue;ds+=d1;dl+=d2;its.push([it,dq,d1,hasL?d2:null])}
     if(its.length)pts.push({c,ds,dl:hasL?dl:null,its:its.sort((p,q)=>q[2]-p[2])})}
   return {pat,at:rr.at,ds:x.s-xp.s,dv:(x.v||0)-(xp.v||0),pts:pts.sort((p,q)=>q.ds-p.ds)}}
 const dDay=t=>{const d=new Date(t);return ['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})};
@@ -880,7 +880,10 @@ const sgn=(v,f)=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
 function ddHtml(r,x){const dd=r.nofact?null:dayDiff(r,x.a);if(!dd)return '';
   const up=dd.pts.filter(o=>o.ds>0),dn=dd.pts.filter(o=>o.ds<0);
   const it=o=>o.its.filter(z=>z[2]>0).slice(0,4).map(z=>`${z[1]>0?'+'+fmt(z[1])+' шт ':''}${esc(z[0].replace(/"/g,' ').replace(/\s+/g,' '))}`).join(', ');
-  const row=o=>`<button type="button" class="pt-row" data-cl="${esc(o.c)}"><span class="pn">${esc(cname(o.c))}<span class="dd-it">${it(o)}</span></span><span class="ps"><b class="pct ${o.ds<0?'low':'hi'}">${sgn(o.ds,v=>money(v))}</b>${o.dl?`<small class="pl">${sgn(o.dl,ltr)}</small>`:''}</span><span class="chev">›</span></button>`;
+  const nmI=t=>esc(t.replace(/"/g,' ').replace(/\s+/g,' ').trim());
+  const row=o=>`<details class="dd-pt"><summary><span class="pn">${esc(cname(o.c))}<span class="dd-it">${o.its.length} поз.: ${it(o)}${o.its.filter(z=>z[2]>0).length>4?' …':''}</span></span><span class="ps"><b class="pct ${o.ds<0?'low':'hi'}">${sgn(o.ds,v=>money(v))}</b>${o.dl?`<small class="pl">${sgn(o.dl,ltr)}</small>`:''}</span><span class="chev">›</span></summary>
+    <div class="dd-its">${o.its.map(z=>`<div class="itm"><span>${nmI(z[0])}</span><span class="iq">${z[1]?sgn(z[1],fmt)+' шт':''}${z[3]?`<small class="pl">${sgn(z[3],ltr)}</small>`:''}</span><span class="is pct ${z[2]<0?'low':''}">${sgn(z[2],v=>money(v))}</span></div>`).join('')}
+    <button type="button" class="pt-row dd-open" data-cl="${esc(o.c)}"><span class="pn of">Все покупки точки за месяц</span><span></span><span class="chev">›</span></button></div></details>`;
   return `<div class="sec"><h2 class="ch2"><span>Последние заявки</span><span class="of">с ${dDay(dd.pat)} по ${dDay(dd.at)}</span></h2><div class="glass">
     <div class="dd-h"><span>Прирост факта</span><b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}${dd.dv?` · ${sgn(dd.dv,ltr)}`:''}</b><span class="of">${up.length} точек с новыми отгрузками${dn.length?`, ${dn.length} с возвратом/корректировкой`:''}</span></div>
     ${up.map(row).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>'}${dn.length?`<details class="pk"><summary><span class="ln"><span><b>Возвраты и корректировки</b></span><em class="pct low">${dn.length}</em></span></summary><div>${dn.map(row).join('')}</div></details>`:''}</div>
