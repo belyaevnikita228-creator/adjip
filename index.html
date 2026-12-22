@@ -626,7 +626,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=66;
+const APPV=67;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -689,7 +689,7 @@ function sliceFor(agent){                          // всё, что нужно 
     pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr,rt:(()=>{try{return rtFor(agent)}catch(e){return null}})()}}
 function viewAs(agent){                         // СВ: показать приложение так, как его видит ТП
   if(!agent){RT_TP=null;if(SVS){({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');$('asSel').value='';cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
-  if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans,kvps};else({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);
+  if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans,kvps};else({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);cur=bookReport()||reports[0]||null;
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');$('asSel').value=agent;useTP(d);location.hash='tp/'+encodeURIComponent(key(d.me))}
 function asFill(){$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;const v=$('asSel').value;
