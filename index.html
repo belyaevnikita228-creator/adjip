@@ -260,7 +260,7 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 .grp{padding:10px 0;border-bottom:1px solid var(--rule)}.grp:last-child{border-bottom:0}
 .gh{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
 .itm{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;font-size:13px;padding:5px 0;align-items:baseline}
-.dd-h{display:grid;gap:2px;padding:12px 0 8px;border-bottom:1px solid var(--rule)}.dd-h b{font-size:20px}.dd-pt{border-bottom:1px solid var(--rule)}.dd-pt>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;cursor:pointer}.dd-pt>summary::-webkit-details-marker{display:none}.dd-pt>summary .pn{font-weight:600}.dd-pt>summary .ps{text-align:right}.dd-pt[open]>summary .chev{transform:rotate(90deg)}.dd-pt[open] .dd-it{display:none}.dd-its{padding:0 0 10px 10px;border-left:2px solid var(--rule);margin-bottom:8px}.dd-open{border:0!important;padding-top:8px!important}.dd-it{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
+.dd-h{display:grid;gap:2px;padding:12px 0 8px;border-bottom:1px solid var(--rule)}.dd-h b{font-size:20px}.dd-box>summary{list-style:none;cursor:pointer}.dd-box>summary::-webkit-details-marker{display:none}.dd-tg{font-size:12px;font-weight:600;color:var(--acc);margin-left:6px}.dd-pt{border-bottom:1px solid var(--rule)}.dd-pt>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;cursor:pointer}.dd-pt>summary::-webkit-details-marker{display:none}.dd-pt>summary .pn{font-weight:600}.dd-pt>summary .ps{text-align:right}.dd-pt[open]>summary .chev{transform:rotate(90deg)}.dd-pt[open] .dd-it{display:none}.dd-its{padding:0 0 10px 10px;border-left:2px solid var(--rule);margin-bottom:8px}.dd-open{border:0!important;padding-top:8px!important}.dd-it{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}.ltr{font-size:20px;font-weight:700;color:var(--acc)}.ps small.pl,.iq small.pl{display:block;font-size:11.5px;color:var(--mute);font-weight:500;text-align:right}.iq{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}.is{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:84px;text-align:right}
 .thm{padding:6px 12px 10px;display:grid}
 .tseg{position:relative;display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft2);border:1px solid var(--rule);border-radius:14px;padding:4px}
 #drawer .tseg button{position:relative;z-index:1;min-height:40px;padding:0 2px;text-align:center;font-size:12.5px;white-space:nowrap;border-radius:10px;color:var(--mute);display:flex;align-items:center;justify-content:center}
@@ -613,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=54;
+const APPV=55;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -884,10 +884,11 @@ function ddHtml(r,x){const dd=r.nofact?null:dayDiff(r,x.a);if(!dd)return '';
   const row=o=>`<details class="dd-pt"><summary><span class="pn">${esc(cname(o.c))}<span class="dd-it">${o.its.length} поз.: ${it(o)}${o.its.filter(z=>z[2]>0).length>4?' …':''}</span></span><span class="ps"><b class="pct ${o.ds<0?'low':'hi'}">${sgn(o.ds,v=>money(v))}</b>${o.dl?`<small class="pl">${sgn(o.dl,ltr)}</small>`:''}</span><span class="chev">›</span></summary>
     <div class="dd-its">${o.its.map(z=>`<div class="itm"><span>${nmI(z[0])}</span><span class="iq">${z[1]?sgn(z[1],fmt)+' шт':''}${z[3]?`<small class="pl">${sgn(z[3],ltr)}</small>`:''}</span><span class="is pct ${z[2]<0?'low':''}">${sgn(z[2],v=>money(v))}</span></div>`).join('')}
     <button type="button" class="pt-row dd-open" data-cl="${esc(o.c)}"><span class="pn of">Все покупки точки за месяц</span><span></span><span class="chev">›</span></button></div></details>`;
-  return `<div class="sec"><h2 class="ch2"><span>Последние заявки</span><span class="of">с ${dDay(dd.pat)} по ${dDay(dd.at)}</span></h2><div class="glass">
+  const cl=localStorage.getItem('tp-dd-closed')==='1';
+  return `<details class="sec dd-box"${cl?'':' open'}><summary><h2 class="ch2"><span>Последние заявки <span class="dd-tg">${cl?'▸ развернуть':'▾ свернуть'}</span></span><span class="of">с ${dDay(dd.pat)} по ${dDay(dd.at)} · <b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}</b></span></h2></summary><div class="glass">
     <div class="dd-h"><span>Прирост факта</span><b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}${dd.dv?` · ${sgn(dd.dv,ltr)}`:''}</b><span class="of">${up.length} точек с новыми отгрузками${dn.length?`, ${dn.length} с возвратом/корректировкой`:''}</span></div>
     ${up.map(row).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>'}${dn.length?`<details class="pk"><summary><span class="ln"><span><b>Возвраты и корректировки</b></span><em class="pct low">${dn.length}</em></span></summary><div>${dn.map(row).join('')}</div></details>`:''}</div>
-    <p class="note">Разница между выгрузкой 1С за ${dDay(dd.at)} и прошлой выгрузкой за ${dDay(dd.pat)}.</p></div>`}
+    <p class="note">Разница между выгрузкой 1С за ${dDay(dd.at)} и прошлой выгрузкой за ${dDay(dd.pat)}.</p></details>`}
 function tpCard(x,r){
   const c=calc(r,x);const ch=teamOf(x.a);const dd=r.nofact?null:dayDiff(r,x.a);
   return `<button type="button" class="tpc" data-a="${esc(x.a)}">
@@ -1402,6 +1403,7 @@ function renderPlan(){
     `<p class="note">План по книге «Продажи ${esc(m.slice(0,4))} год». ${r&&!r.nofact?'Факт по контрактам из отчёта 1С'+(r.r1c?' от '+esc(new Date(r.r1c.at).toLocaleDateString('ru-RU')):'')+'. % — выполнение плана месяца, цвет — темп к текущему плану.':'Факт появится после загрузки отчёта 1С.'}</p></section>`;
 }
 document.addEventListener('click',e=>{if(e.target.closest('#anOpen'))location.hash='an'});
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('dd-box'))return;localStorage.setItem('tp-dd-closed',d.open?'0':'1');const t=d.querySelector('.dd-tg');if(t)t.textContent=d.open?'▾ свернуть':'▸ развернуть'},true);
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('.ap-x')||(!t.closest('#anPop')&&!t.closest('.an-cr')))anPopHide()});
 $('kpis').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;location.hash='tp/'+encodeURIComponent(key(b.dataset.a))});
 $('list').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;location.hash='tp/'+encodeURIComponent(key(b.dataset.a))});
