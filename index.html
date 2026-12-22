@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#060912">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ADJIP Analitics</title>
-<meta name="claude:search" content="Мобильное приложение для просмотра показателей торговых представителей. Загружаете отчёт о продажах из 1С в Excel, и приложение считает по каждому ТП выручку, процент и прогноз плана, число клиентов (АКБ), объём, SKU и продажи по поставщикам. Похоже на KPI-дашборд отдела продаж с рейтингом, каналами и карточкой по каждому сотруднику.">
+<meta name="claude:search" content="Мобильное приложение для просмотра показателей торговых представителей. Загружаете отчёт о продажах из 1С в Excel, и приложение считает по каждому ТП продажи, процент и прогноз плана, число клиентов (АКБ), объём, SKU и продажи по поставщикам. Похоже на KPI-дашборд отдела продаж с рейтингом, каналами и карточкой по каждому сотруднику.">
 <style>
 :root{color-scheme:dark;--bg:#060912;--ink:#eef2fb;--ink2:#c9d6f5;--mute:#8c97ad;--rule:rgba(255,255,255,.08);--soft:rgba(255,255,255,.05);--soft2:rgba(255,255,255,.07);--card:rgba(20,27,45,.62);--hdr:linear-gradient(rgba(6,9,18,.92),rgba(6,9,18,.75));--press:rgba(30,40,65,.7);--navbg:rgba(12,17,30,.96);--tabbg:rgba(10,14,26,.88);--acc:#8fb2ff;--chip:#b9c8ff;--goal:rgba(255,255,255,.3);--ringbg:rgba(255,255,255,.08);--g1:rgba(70,110,255,.28);--g2:rgba(255,120,40,.20);--g3:rgba(120,80,255,.18);--shadow:0 10px 30px rgba(0,0,0,.25);--cardsolid:#121a2c;--teal:#5b8cff;--blue:#4f8bff;--vio:#8b6cff;--org:#ff9a3d;--tealbg:#0b1222;--onteal:#fff;--red:#ff6b6b;--ok:#3ddc97;--amber:#ffc04d}
 :root[data-theme=light]{color-scheme:light;--bg:#eef2f8;--ink:#111827;--ink2:#334155;--mute:#5f6b82;--rule:rgba(15,23,42,.09);--soft:rgba(15,23,42,.04);--soft2:rgba(15,23,42,.07);--card:rgba(255,255,255,.78);--hdr:linear-gradient(rgba(238,242,248,.94),rgba(238,242,248,.8));--press:rgba(225,232,245,.9);--navbg:rgba(250,251,254,.97);--tabbg:rgba(255,255,255,.9);--acc:#3d63e0;--chip:#2f4fc4;--goal:rgba(15,23,42,.35);--ringbg:rgba(15,23,42,.08);--g1:rgba(90,130,255,.22);--g2:rgba(255,150,70,.18);--g3:rgba(150,110,255,.14);--shadow:0 8px 24px rgba(30,45,90,.10);--cardsolid:#fbfcfe;--red:#e5484d;--ok:#12a46b;--amber:#d98a00;--blue:#3d6cf0;--vio:#7a5cf0}
@@ -346,7 +346,7 @@ table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
       <h2>Торговые представители</h2>
       <div class="row">
         <div class="seg" role="group" aria-label="Сортировка" id="sort">
-          <button type="button" data-s="s" aria-pressed="true">Выручка</button>
+          <button type="button" data-s="s" aria-pressed="true">Продажи</button>
           <button type="button" data-s="p" aria-pressed="false">% тек. плана</button>
           <button type="button" data-s="c" aria-pressed="false">АКБ</button>
         </div>
@@ -574,7 +574,7 @@ function alertBox(t){$('mapTitle').textContent='Файл не прочитан';
 function showGrouped(g){
   $('mapTitle').textContent='Отчёт прочитан';$('map').innerHTML='';$('mapErr').textContent='';$('saveRep').classList.remove('hidden');
   const mine=g.agents.filter(x=>teamOf(x.a));const miss=TEAM.filter(t=>!g.agents.some(x=>key(x.a)===key(t[0]))).map(t=>t[0]);
-  $('mapInfo').textContent=`«${g.name}»${g.from?`, период ${dfull(g.from)} – ${dfull(g.to)}`:''}. Менеджеров в отчёте: ${g.agents.length}, из них ваших ТП: ${mine.length} из ${TEAM.length}. Выручка ваших ТП: ${money(mine.reduce((a,x)=>a+x.s,0))}.`+(miss.length?` Не найдены: ${miss.join(', ')}.`:'');
+  $('mapInfo').textContent=`«${g.name}»${g.from?`, период ${dfull(g.from)} – ${dfull(g.to)}`:''}. Менеджеров в отчёте: ${g.agents.length}, из них ваших ТП: ${mine.length} из ${TEAM.length}. Продажи ваших ТП: ${money(mine.reduce((a,x)=>a+x.s,0))}.`+(miss.length?` Не найдены: ${miss.join(', ')}.`:'');
   panel();
 }
 $('cancelRep').onclick=()=>{pending=null;$('mapPanel').classList.add('hidden')};
@@ -613,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=55;
+const APPV=56;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1319,7 +1319,7 @@ function renderTP(){
     if(c.perDay!=null)tiles.push(['План на день с учётом отставания',money(c.perDay)]);}
   else if(c.fc!=null)tiles.push(['Прогноз на конец месяца',money(c.fc)]);
   if(r.has.c)tiles.push([x.cApprox?'АКБ (макс. по контракту)':'АКБ, клиентов',fmt(x.c)]);
-  if(r.has.c&&x.c)tiles.push(['Выручка на клиента',money(x.s/x.c)]);
+  if(r.has.c&&x.c)tiles.push(['Продажи на клиента',money(x.s/x.c)]);
   if(r.has.v)tiles.push(['Объём',fmt(x.v)+' л']);
   if(r.has.sku)tiles.push(['SKU продано',fmt(x.sku)]);
   const tot=r.agents.reduce((a,y)=>a+y.s,0);if(!r.nofact&&!ME)tiles.push(['Доля в продажах',(tot?Math.round(x.s/tot*100):0)+'%']);
