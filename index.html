@@ -613,7 +613,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=53;
+const APPV=54;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -895,7 +895,7 @@ function tpCard(x,r){
     ${r.nofact?`<span><span class="of">План на месяц</span> <span class="big">${esc(money(c.plan))}</span></span>`:`<span><span class="big">${esc(money(c.fact))}</span>${c.plan?` <span class="of">из ${esc(money(c.plan))}</span>`:''}</span>`}</span>
     ${c.pct!=null&&!r.nofact?ring(c.pct,{size:64,sw:7,c:TC[tone(c.cpct)],txt:Math.round(c.pct)+'%',fc:c.k>0&&c.k<1?c.pct/c.k:null}):'<span></span>'}
     ${r.nofact?'':barH(c.fact,c.plan,c.k)}
-    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан: впишите его в карточке ТП</span>')}${c.plan&&!r.nofact&&fcst(c.fact,c.k)!=null?`<span>Прогноз <b class="pct ${tone(c.cpct)}">${esc(money(fcst(c.fact,c.k)))} · ${Math.round(c.cpct)}%</b></span>`:''}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}${dd?`<span>С ${dDay(dd.pat)} <b class="pct ${dd.ds<0?'low':dd.ds>0?'hi':''}">${sgn(dd.ds,v=>money(v))}</b>${dd.pts.filter(o=>o.ds>0).length?` · новых заявок: ${dd.pts.filter(o=>o.ds>0).length}`:''}</span>`:''}</span>
+    <span class="sm">${c.plan?`<span>Тек. план <b>${esc(money(c.cp))}</b></span>${r.nofact?'<span>Факт появится после загрузки отчёта 1С</span>':`<span>${c.gap<0?'Отставание':'Опережение'} <b class="pct ${c.gap<0?'low':'hi'}">${esc(money(Math.abs(c.gap)))}</b></span>`}`:(x.none?'<span>Нет в книге и в отчёте 1С</span>':'<span>План не задан в книге</span>')}${c.plan&&!r.nofact&&fcst(c.fact,c.k)!=null?`<span>Прогноз <b class="pct ${tone(c.cpct)}">${esc(money(fcst(c.fact,c.k)))} · ${Math.round(c.cpct)}%</b></span>`:''}${r.has.c?`<span>АКБ <b>${fmt(x.c)}</b></span>`:''}${dd?`<span>С ${dDay(dd.pat)} <b class="pct ${dd.ds<0?'low':dd.ds>0?'hi':''}">${sgn(dd.ds,v=>money(v))}</b>${dd.pts.filter(o=>o.ds>0).length?` · новых заявок: ${dd.pts.filter(o=>o.ds>0).length}`:''}</span>`:''}</span>
   </button>`;
 }
 function cCard(k,pl,fa,ak,prevF,c,r){             // карточка контракта, как строка в книге
@@ -1345,8 +1345,7 @@ function renderTP(){
     <div class="cols sec">
       ${hasD(x)?`<div class="card"><h3>Точки <span>${baseOf(x).length}</span></h3><div class="plist">${Object.entries(x.cls||{}).filter(([,s])=>s!==0).sort((a,b)=>b[1]-a[1]).map(([z,s])=>rowBtn(x,z,s)).join('')}</div></div>`:x.top&&x.top.length?`<div class="card"><h3>Топ клиентов</h3><div>${bars(x.top,10)}</div></div>`:''}
       ${x.items&&x.items.length?`<div class="card"><h3>Топ позиций</h3><div>${bars(x.items,10)}</div></div>`:''}
-    </div>
-    <div class="sec"><h2>Изменить план</h2><div class="plan card"><input inputmode="numeric" data-plan="${esc(x.a)}" value="${P()[pk(r,x.a)]?esc(P()[pk(r,x.a)]):''}" placeholder="${c.plan?esc(fmt(c.plan))+' по книге':'Сумма, ₸'}" aria-label="План для ${esc(x.a)}"><span class="note" style="margin:0">Оставьте пустым, чтобы брать план из книги.</span></div></div>`;
+    </div>`;
 }
 function svCalc(r){const sv=r&&r.sv;if(!sv)return null;const w=wdays(r);const k=w&&w.done<w.tot?w.done/w.tot:1;
   const P1=sumv(sv.p),F1=sumv(sv.f);return {sv,w,k,rem:w?Math.max(w.tot-w.done,0):0,P1,F1,cp:P1*k,dyn:w&&w.done?F1/w.done*w.tot:null,prevF:r.svPrev?sumv(r.svPrev.f):null}}
