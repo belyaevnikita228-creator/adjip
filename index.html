@@ -626,7 +626,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=68;
+const APPV=69;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -646,7 +646,7 @@ const cloud=({
   async token(){if(!this.cfg.access||Date.now()>this.cfg.exp-60000)await this.auth({refresh_token:this.cfg.refresh},'refresh_token');return this.cfg.access},
   async api(path,opt={}){
     const t=await this.token();
-    let r;try{r=await fetchT(this.base()+'/rest/v1/'+path,{...opt,headers:{apikey:this.cfg.key,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}})}catch(e){const x=new Error('нет связи');x.network=1;throw x}
+    let r;try{r=await fetchT(this.base()+'/rest/v1/'+path,{...opt,ms:undefined,headers:{apikey:this.cfg.key,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}},opt.ms||25000)}catch(e){const x=new Error('нет связи');x.network=1;throw x}
     if(!r.ok){const j=await r.json().catch(()=>({}));const x=new Error(j.message||('ошибка '+r.status));if(r.status===401){x.auth=1;this.cfg.refresh=null;this.save()}throw x}
     return r.status===204||r.status===201&&!opt.ret?null:r.json();
   },
@@ -661,8 +661,10 @@ const cloud=({
     const vw=Object.keys(VIEWERS).map(email=>({email,agent:VW_AGENT}));await this.api('tp_users',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(vw)}).catch(e=>console.warn('viewers',e));
     const us=await this.api('tp_users?select=email,agent').catch(()=>[]);LOGINS=us.map(u=>key(u.agent));asFill();if(!us.length)return;
     const done=JSON.parse(localStorage.getItem('tp-pub')||'{}');
-    for(const u of us){const d=u.agent===VW_AGENT?svSnap(u.email):sliceFor(u.agent);if(!d)continue;const js=JSON.stringify(d);const h=js.length+':'+hash(js);if(done[u.email]===h)continue;
-      await this.api('tp_data',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({email:u.email,at:Date.now(),data:d})});done[u.email]=h}
+    us.sort((a,b)=>(a.agent===VW_AGENT)-(b.agent===VW_AGENT));let err=null;   // сначала ТП (маленькие срезы), потом просмотровые входы (большие)
+    for(const u of us){try{const d=u.agent===VW_AGENT?svSnap(u.email):sliceFor(u.agent);if(!d)continue;const js=JSON.stringify(d);const h=js.length+':'+hash(js);if(done[u.email]===h)continue;
+      await this.api('tp_data',{method:'POST',ms:u.agent===VW_AGENT?180000:60000,headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({email:u.email,at:Date.now(),data:d})});done[u.email]=h;localStorage.setItem('tp-pub',JSON.stringify(done))}
+      catch(e){if(e.auth)throw e;console.warn('publishTP',u.email,e);err=err||e}}
     localStorage.setItem('tp-pub',JSON.stringify(done))},
   async pull(){
     const [rs,ps]=await Promise.all([this.api('reports?select=id,at,data&order=at.desc&limit=100'),this.api('plans?select=data&limit=1')]);
