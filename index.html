@@ -626,7 +626,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=69;
+const APPV=70;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -685,7 +685,8 @@ function sliceFor(agent){                          // всё, что нужно 
   const rr=r1c(m);const x=rr&&rr.agents.find(a=>key(a.a)===k)||null;
   const P=pdtOf(m);const t=P&&P.tps.find(t=>t.k===k);
   let pr=prices.slice().sort((a,b)=>b.at-a.at)[0]||null;
-  if(pr){const ci=pr.cols.findIndex(c=>/приход/i.test(c));if(ci>=0)pr={...pr,cols:pr.cols.filter((_,i)=>i!==ci),items:pr.items.map(it=>it.filter((_,i)=>i!==4+ci))}}   // приходную цену ТП не видят
+  const cut=c=>/приход/i.test(c)||/БЦ/i.test(teamOf(agent)||'')&&/хорек/i.test(c);   // приходную цену ТП не видят; ТП канала БЦ не видят цену ХоРеКа
+  if(pr){const del=new Set(pr.cols.map((c,i)=>cut(c)?i:-1).filter(i=>i>=0));if(del.size)pr={...pr,cols:pr.cols.filter((_,i)=>!del.has(i)),items:pr.items.map(it=>it.filter((_,i)=>!del.has(i-4)))}}
   return {v:1,me:(TEAM.find(t=>key(t[0])===k)||[agent])[0],m,plans:{__m:pm,__mt:plans.__mt||0,__sv:plans.__sv},
     rep:rr?{id:'tp-'+m,at:rr.at,from:rr.from,to:rr.to,kind:rr.kind,name:rr.name,has:rr.has,akb:0,agents:x?[x]:[],...(()=>{const pr=r1c(m,true);return pr?{pat:pr.at,px:pr.agents.find(a=>key(a.a)===k)||{a:agent,s:0,v:0,d:{}}}:{}})()}:null,
     pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr,rt:(()=>{try{return rtFor(agent)}catch(e){return null}})()}}
