@@ -638,7 +638,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=77;
+const APPV=78;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1279,7 +1279,7 @@ function renderTT(){if(view!=='tt')return;const el=$('ttBody');
       ${I.pat?`<div class="tt-dl ${o.dl>0?'up':''}"><span>с ${dDay(I.pat)}</span><b>${o.dl>0?'+'+esc(money(o.dl)):o.dl<0?esc(money(o.dl)):'без новых'}</b></div>`:''}</div>
       <div class="chips" style="margin-top:8px">${[...o.cats].map(c=>`<span class="cp">${esc(c)}</span>`).join('')}${o.tps.map(z=>`<span class="cp">${esc(short(z.a))}</span>`).join('')}</div></div>
       <div class="sec"><h2>Контракты</h2><div class="glass">${Object.entries(o.ctr).filter(([,y])=>y.s).sort((a,b)=>b[1].s-a[1].s).map(([k,y])=>`<div class="itm"><span><b>${esc(k)}</b></span><span class="iq">${y.l>0?ltr(y.l):''}</span><span class="is">${esc(money(y.s))}</span></div>`).join('')}</div></div>
-      ${(()=>{const D=ttDays(I.m,o.n);if(!D)return '';const ds=Object.keys(D.d).map(Number).sort((a,b)=>b-a);const wd=d=>['вс','пн','вт','ср','чт','пт','сб'][new Date(+I.m.slice(0,4),+I.m.slice(5)-1,d).getDay()];
+      ${(()=>{const D=ttDays(I.m,o.n);if(!D)return '';const ds=Object.keys(D.d).map(Number).sort((a,b)=>a-b);const wd=d=>['вс','пн','вт','ср','чт','пт','сб'][new Date(+I.m.slice(0,4),+I.m.slice(5)-1,d).getDay()];
         return `<div class="sec"><h2>Когда брали <span class="of">по дням, 1С до ${String(D.last).padStart(2,'0')}.${I.m.slice(5)}</span></h2><div class="glass">${ds.map(d=>{const z=D.d[d];return `<details class="tt-day"><summary><span><b>${String(d).padStart(2,'0')}.${I.m.slice(5)}</b> <span class="of">${wd(d)}</span></span><span class="of">${ltr(z[0])}</span><b>${esc(money(z[1]))}</b></summary>${Object.entries(z[2]).sort((a,b)=>b[1][1]-a[1][1]).map(([it,y])=>`<div class="itm"><span>${esc(it)}</span><span class="iq">${ltr(y[0])}</span><span class="is">${esc(money(y[1]))}</span></div>`).join('')}</details>`}).join('')}</div></div>`})()}
       ${ms.length>1?`<div class="sec"><h2>По месяцам</h2><div class="glass tt-hist">${ms.map(m=>`<div class="tt-hm"><span>${ym(m)}</span><i><b style="width:${(o.hist[m]/mx*100).toFixed(1)}%"></b></i><span class="is">${esc(money(o.hist[m]))}</span></div>`).join('')}</div></div>`:''}
       ${o.tps.length>1?`<div class="seg" style="margin:16px 0 0">${o.tps.map(z=>`<button type="button" data-tta="${esc(z.k)}" aria-pressed="${z.k===t.k}">${esc(short(z.a))}</button>`).join('')}</div>`:''}
