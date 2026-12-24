@@ -297,7 +297,14 @@ details.pk[open]>summary{border-bottom:1px dashed var(--rule)}
 #login button[type=submit]{min-height:52px;margin-top:2px;border-radius:14px;border:1.3px solid rgba(255,255,255,.7);background:linear-gradient(90deg,#c2cf7d,#7fa33f 55%,#4d7a1f);color:#fff;font-size:19px;font-weight:700;letter-spacing:.3px;cursor:pointer;box-shadow:0 10px 24px rgba(60,100,20,.35);transition:transform .15s,filter .15s}
 #login button[type=submit]:active{transform:scale(.98)}#login button[type=submit]:disabled{filter:grayscale(.4) brightness(.9)}
 #login .foot{text-align:center;font-size:13.5px;color:rgba(255,255,255,.85)}
-#asSel{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);padding:0 10px;font:inherit;margin-bottom:6px}
+#asOpen{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);padding:6px 12px;font:inherit;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;text-align:left}#asOpen b{flex:1}#asOpen .chev{opacity:.6}
+#asSheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}#asSheet.hidden{display:none}
+#asSheet .sh{width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--bg,#111);border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.4)}
+#asSheet .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}#asSheet .shh h3{margin:0;font-size:18px}#asSheet .shh button{border:0;background:var(--soft);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:20px;cursor:pointer}
+#asSheet h4{margin:14px 2px 8px;font-size:13px;opacity:.65;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.as-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.as-it{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;border:1px solid var(--rule);background:var(--soft);color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:58px}
+.as-it[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.as-it .rt-av{flex:none}.as-it span.t{display:grid;gap:2px;min-width:0}.as-it b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.as-it small{font-size:11.5px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-it.me{grid-column:1/-1}
 #asBar{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:linear-gradient(135deg,#f0a43a,#e5662f);color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(229,102,47,.4);white-space:nowrap}
 #asBar.hidden{display:none}#asBar button{border:0;border-radius:999px;background:rgba(255,255,255,.25);color:#fff;font:inherit;padding:6px 10px;cursor:pointer}
 .pi-row{display:grid;gap:6px;padding:11px 0;border-top:1px solid var(--rule)}.pi-row:first-child{border-top:0}.pi-row .pn{font-size:14.5px}.pi-row .pv{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);align-items:baseline}.pi-row .pv b{color:var(--ink);font-variant-numeric:tabular-nums}.pi-row .pv .pct{margin-left:auto;font-weight:700;font-size:15px}
@@ -392,7 +399,7 @@ table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
   <nav aria-label="Разделы">
     <h2>ADJIP Analitics</h2>
     <button type="button" data-v="price" aria-current="false">Прайс-лист и корзина</button>
-    <div id="asBox" class="hidden"><span class="note" style="margin:0 0 6px;display:block">Смотреть как</span><select id="asSel" aria-label="Смотреть приложение глазами ТП"></select></div>
+    <div id="asBox" class="hidden"><span class="note" style="margin:0 0 6px;display:block">Смотреть как</span><button type="button" id="asOpen"><b id="asCur">Я — супервайзер</b><span class="chev">›</span></button></div>
     <button type="button" id="nSync">Обновить данные</button>
     <button type="button" id="nUpd">Обновить приложение</button>
     <button type="button" id="nOut">Выйти</button>
@@ -416,7 +423,8 @@ table.pt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;f
     <div class="foot">Нет доступа? Обратитесь к руководителю</div>
   </form>
 </div>
-<div id="asBar" class="hidden" role="status"><span id="asTxt"></span><button type="button" id="asBack">Вернуться к себе</button></div>
+<div id="asBar" class="hidden" role="status"><span id="asTxt"></span><button type="button" id="asSw">Сменить</button><button type="button" id="asBack">К себе</button></div>
+<div id="asSheet" class="hidden" role="dialog" aria-modal="true" aria-label="Смотреть как"><div class="sh"><div class="shh"><h3>Смотреть как</h3><button type="button" id="asX" aria-label="Закрыть">×</button></div><div id="asList"></div></div></div>
 <footer><div class="wrap note" id="store"></div></footer>
 
 <script src="xlsx.full.min.js"></script>
@@ -457,7 +465,8 @@ let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат'},'ilya@tp.local':{n:'Илья'},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
 const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
 const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
-function can(f){if(!VIEWER)return true;const v=vwOf(cloud.cfg.email);return !(v&&v.lim)||BASE_FEATS.has(f)}   // новые разделы: if(!can('rating')) не показывать   // VIEWAS — СВ смотрит приложение глазами ТП   // ME — ФИО ТП, если вошёл торговый представитель (видит только свои цифры)
+let VIEW_EMAIL=null;
+function can(f){if(!VIEWER)return true;const v=vwOf(VIEW_EMAIL||cloud.cfg.email);return !(v&&v.lim)||BASE_FEATS.has(f)}   // новые разделы: if(!can('rating')) не показывать   // VIEWAS — СВ смотрит приложение глазами ТП   // ME — ФИО ТП, если вошёл торговый представитель (видит только свои цифры)
 
 /* ---------- parsing helpers ---------- */
 const norm=s=>String(s??'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 \-]/g,' ').replace(/\s+/g,' ').trim();
@@ -627,7 +636,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=71;
+const APPV=72;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -691,13 +700,20 @@ function sliceFor(agent){                          // всё, что нужно 
   return {v:1,me:(TEAM.find(t=>key(t[0])===k)||[agent])[0],m,plans:{__m:pm,__mt:plans.__mt||0,__sv:plans.__sv},
     rep:rr?{id:'tp-'+m,at:rr.at,from:rr.from,to:rr.to,kind:rr.kind,name:rr.name,has:rr.has,akb:0,agents:x?[x]:[],...(()=>{const pr=r1c(m,true);return pr?{pat:pr.at,px:pr.agents.find(a=>key(a.a)===k)||{a:agent,s:0,v:0,d:{}}}:{}})()}:null,
     pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr,rt:(()=>{try{return rtFor(agent)}catch(e){return null}})()}}
-function viewAs(agent){                         // СВ: показать приложение так, как его видит ТП
-  if(!agent){RT_TP=null;if(SVS){({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');$('asSel').value='';cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
+function viewAs(agent){                         // СВ: показать приложение так, как его видит ТП (или просмотровый вход: '@'+email)
+  VIEW_EMAIL=null;VIEWER=false;TEAM=TEAM_ALL.slice();
+  if(!agent){RT_TP=null;if(SVS){({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');asFill();cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
   if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans,kvps};else({plans,reports,pdts,pdzs,prices,ans,kvps}=SVS);cur=bookReport()||reports[0]||null;
+  if(agent[0]==='@'){const em=agent.slice(1),v=vwOf(em);if(!v)return;const d=svSnap(em);VIEWAS=agent;VIEW_EMAIL=em;$('asTxt').textContent='Вид: '+v.n;$('asBar').classList.remove('hidden');RT_TP=null;ME=null;useTP(d);asFill();location.hash='';route();render();return}
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
-  VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');$('asSel').value=agent;useTP(d);location.hash='tp/'+encodeURIComponent(key(d.me))}
-function asFill(){$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;const v=$('asSel').value;
-  $('asSel').innerHTML='<option value="">Я — супервайзер (всё)</option>'+TEAM.map(t=>`<option value="${esc(t[0])}">${esc(t[2]||t[0])}${LOGINS.includes(key(t[0]))?' · есть логин':''}</option>`).join('');$('asSel').value=VIEWAS||v||''}
+  VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');useTP(d);asFill();location.hash='tp/'+encodeURIComponent(key(d.me))}
+const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП'};
+function asFill(){$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;
+  const cv=VIEWAS&&VIEWAS[0]==='@'?vwOf(VIEWAS.slice(1)):null;const ct=VIEWAS&&!cv?TEAM_ALL.find(t=>t[0]===VIEWAS):null;
+  $('asCur').textContent=cv?'Вид: '+cv.n:ct?'Вид ТП: '+(ct[2]||ct[0]):'Я — супервайзер (всё)';
+  const it=(v,nm,sub,col,av)=>`<button type="button" class="as-it${v===''?' me':''}" data-as="${esc(v)}" aria-pressed="${(VIEWAS||'')===v}"><span class="rt-av sm" style="--c:${col}">${esc(av||ini(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${esc(sub)}</small></span></button>`;
+  $('asList').innerHTML=`<div class="as-grid">${it('','Я — супервайзер','все данные','#4f8bff','СВ')}</div><h4>Торговые представители</h4><div class="as-grid">${TEAM_ALL.map(t=>it(t[0],t[0].split(' ')[0],t[1],'#3ddc97',ini(t[2]||t[0]))).join('')}</div><h4>Руководители</h4><div class="as-grid">${Object.entries(VIEWERS).map(([e,v])=>it('@'+e,v.n,VW_NOTE[e]||'полный вид','#a07cff')).join('')}</div>`}
+function asSheet(on){$('asSheet').classList.toggle('hidden',!on);if(on){asFill();drawer(false)}}
 let LOGINS=[];
 const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
 function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)));   // руководитель группы: только его ТП, без общего блока СВ
@@ -773,7 +789,7 @@ $('backBtn').onclick=()=>{if(history.length>1)history.back();else location.hash=
 for(const b of document.querySelectorAll('#drawer [data-v]'))b.onclick=()=>{drawer(false);if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
 
 $('nSync').onclick=()=>{drawer(false);sync()};
-$('asSel').onchange=e=>{drawer(false);viewAs(e.target.value||null)};$('asBack').onclick=()=>viewAs(null);
+$('asOpen').onclick=()=>asSheet(true);$('asSw').onclick=()=>asSheet(true);$('asX').onclick=()=>asSheet(false);$('asSheet').onclick=e=>{if(e.target.id==='asSheet'){asSheet(false);return}const b=e.target.closest('[data-as]');if(b){asSheet(false);viewAs(b.dataset.as||null)}};$('asBack').onclick=()=>viewAs(null);
 window.updState=st=>{$('nState').textContent=({latest:`У вас последняя версия (${APPV}).`,loading:'Скачиваю обновление…',err:'Не удалось проверить обновление: нет связи.'})[st]||'';if(st!=='loading')$('nUpd').textContent='Обновить приложение'};
 $('nUpd').onclick=()=>{if(window.Android&&Android.update){$('nUpd').textContent='Проверяю…';Android.update()}else location.reload()};
 $('nOut').onclick=()=>{drawer(false);ME=null;ADMIN=false;VIEWER=false;VIEWAS=null;SVS=null;$('asBar').classList.add('hidden');asFill();document.documentElement.classList.remove('tpmode');try{localStorage.removeItem(LS);localStorage.removeItem('tp-cart')}catch(_){}reports=[];pdts=[];pdzs=[];prices=[];plans={};cur=null;cloud.cfg={url:cloud.cfg.url,key:cloud.cfg.key,email:cloud.cfg.email};cloud.save();cloud.synced=0;status();showLogin()};
