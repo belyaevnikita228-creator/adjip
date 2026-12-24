@@ -199,7 +199,7 @@ details.pz.flash{animation:flash 3s ease-out;border-radius:12px}
 .rt-leg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11.5px;color:var(--mute);margin:10px 2px 0}.rt-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .rt-rest{display:grid;gap:6px;margin-top:6px}.rt-mini{display:grid;grid-template-columns:20px 1fr 1.2fr 30px;gap:8px;align-items:center;font-size:13px}.rt-mini .rt-seg{margin:0}.rt-mini b{text-align:right}.rt-n{color:var(--mute);font-weight:700;text-align:center}.rt-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt-list{display:grid;gap:10px;margin-top:12px}.rt-row{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 38px 1fr auto;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--rule);cursor:pointer;backdrop-filter:blur(18px)}.rt-pl{font-weight:800;font-size:16px;text-align:center;color:var(--mute)}.rt-pl.top{font-size:22px}.rt-mid{display:grid;gap:1px;min-width:0}.rt-mid .of{font-size:11.5px}.rt-pts{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px;color:var(--mute);margin-top:4px}.rt-pts b{color:var(--ink)}.rt-big{font-size:26px;font-weight:800;min-width:40px;text-align:right}
-.pt-row[hidden]{display:none!important}.rt-me2{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc) inset}.rt-mini.rt-me2{border-radius:10px;background:rgba(127,127,127,.08)}.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
+.kv-md{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.kv-md .cp{font-size:11px;padding:2px 7px}.kv-day{border-top:1px solid var(--rule)}.kv-day>summary{display:flex;justify-content:space-between;align-items:center;padding:10px 2px;cursor:pointer;list-style:none}.kv-day>summary::-webkit-details-marker{display:none}.kv-day .itm{padding-left:12px}.pt-row[hidden]{display:none!important}.rt-me2{border-color:var(--acc)!important;box-shadow:0 0 0 1px var(--acc) inset}.rt-mini.rt-me2{border-radius:10px;background:rgba(127,127,127,.08)}.rt-me{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:12px;padding-left:8px!important}.kv-d{grid-template-columns:1fr .6fr .5fr 1.6fr!important}.an-card{font:inherit;color:inherit;text-align:left;cursor:pointer;display:grid;gap:8px;width:100%;-webkit-appearance:none;appearance:none}.an-card:active{opacity:.85}
 .an-ctl{display:grid;gap:12px}.an-yr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}.an-yr select{font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
 .an-ms{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.anm,.anq{all:unset;text-align:center;padding:8px 0;border-radius:10px;background:var(--soft2);font-size:13px;cursor:pointer}.anm[aria-pressed=true]{background:linear-gradient(90deg,var(--blue),var(--vio));color:#fff;font-weight:650}
 .an-q{display:flex;gap:6px;flex-wrap:wrap}.anq{padding:6px 10px;font-size:12px}
@@ -636,7 +636,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=72;
+const APPV=73;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1232,7 +1232,7 @@ function kvpCalc(K,x){
   const k=key(cleanName(x.a));const ex=new Set((K.ex||{})[k]||[]);
   const R=x.r.filter(z=>z[0]<=K.ud&&!ex.has(z[0]));
   const pl=R.filter(z=>z[2]!=null),fa=pl.filter(z=>z[3]!=null),out=R.filter(z=>z[2]==null&&z[3]!=null);
-  const P={};for(const z of R){const o=P[z[1]]||(P[z[1]]={n:z[1],p:0,f:0,o:0,last:null});if(z[2]!=null){o.p++;if(z[3]!=null)o.f++}else if(z[3]!=null)o.o++;if(z[3]!=null&&(o.last==null||z[0]>o.last))o.last=z[0]}
+  const P={},MD={};for(const z of R){const o=P[z[1]]||(P[z[1]]={n:z[1],p:0,f:0,o:0,last:null,md:[]});if(z[2]!=null){o.p++;if(z[3]!=null)o.f++;else{o.md.push(z[0]);(MD[z[0]]=MD[z[0]]||[]).push(z[1])}}else if(z[3]!=null)o.o++;if(z[3]!=null&&(o.last==null||z[0]>o.last))o.last=z[0]}
   const miss=Object.values(P).filter(o=>o.p>o.f).sort((a,b)=>(a.f>0)-(b.f>0)||(b.p-b.f)-(a.p-a.f)||a.n.localeCompare(b.n));
   const outP=Object.values(P).filter(o=>o.o>0).sort((a,b)=>b.o-a.o||a.n.localeCompare(b.n));
   const D={};for(const z of R){const o=D[z[0]]||(D[z[0]]={d:z[0],p:0,f:0,o:0,t:[]});if(z[2]!=null){o.p++;if(z[3]!=null)o.f++}else if(z[3]!=null)o.o++;if(z[3]!=null)o.t.push(z[3])}
@@ -1242,7 +1242,7 @@ function kvpCalc(K,x){
     burst+=inB.size;for(let i=1;i<t.length;i++)gaps.push(t[i]-t[i-1]);
     return {...o,s:t.length?t[0]:null,e:t.length?t[t.length-1]:null,b:inB.size}});
   const wd=days.filter(o=>o.s!=null);
-  return {k,a:cleanName(x.a),ex:[...ex].sort((a,b)=>a-b),P:pl.length,F:fa.length,O:out.length,pct:pl.length?fa.length/pl.length*100:null,miss,outP,days,
+  return {k,a:cleanName(x.a),ex:[...ex].sort((a,b)=>a-b),P:pl.length,F:fa.length,O:out.length,pct:pl.length?fa.length/pl.length*100:null,miss,outP,days,mdays:Object.entries(MD).map(([d,n])=>({d:+d,n:[...new Set(n)].sort()})).sort((a,b)=>b.d-a.d),
     wd:wd.length,s:med(wd.map(o=>o.s)),e:med(wd.map(o=>o.e)),dur:med(wd.map(o=>o.e-o.s)),gap:med(gaps),burst,bs:all?burst/all*100:0,night,mx,
     late:wd.filter(o=>o.s>660).length,early:wd.filter(o=>o.e<840).length,pts:Object.keys(P).length}}
 const kvpTone=p=>p==null?'':p<80?'low':p>=90?'hi':'mid';
@@ -1266,11 +1266,14 @@ function renderKvp(){
   const rh=[['Обычно начинает',hm(c.s),c.s>630?'low':''],['Обычно заканчивает',hm(c.e),c.e!=null&&c.e<840?'low':''],['Длительность дня',c.dur!=null?Math.floor(c.dur/60)+' ч '+String(Math.round(c.dur%60)).padStart(2,'0')+' мин':'—',c.dur!=null&&c.dur<300?'low':''],['Между визитами',c.gap!=null?(Math.round(c.gap*10)/10+' мин').replace('.',','):'—'],['Дней с началом после 11:00',fmt(c.late),c.late?'low':''],['Дней с концом до 14:00',fmt(c.early),c.early?'low':''],['Визитов пачкой',fmt(c.burst)+' · '+Math.round(c.bs)+'%',c.bs>10?'low':''],['Макс. за 5 минут',fmt(c.mx)],['Отметок ночью (0–5 ч)',fmt(c.night),c.night?'low':'']];
   const tl=a=>`<div class="tiles">${a.map(([t,v,cl])=>`<div class="tile"><span>${t}</span><b class="${cl?'pct '+cl:''}">${esc(v)}</b></div>`).join('')}</div>`;
   const dRow=o=>`<div class="an-mr kv-d"><span>${String(o.d).padStart(2,'0')}.${K.m.slice(5)} <span class="of">${['вс','пн','вт','ср','чт','пт','сб'][new Date(+K.m.slice(0,4),+K.m.slice(5)-1,o.d).getDay()]}</span></span><span>${o.p?`${o.f}/${o.p}`:'—'}</span><span>${o.o||''}</span><span>${hm(o.s)}–${hm(o.e)}${o.b?` <b class="pct low">· ${o.b} пачкой</b>`:''}</span></div>`;
-  const pRow=(o,t)=>`<div class="itm"><span>${esc(cname(o.n))}${o.last?` <span class="of">· был ${String(o.last).padStart(2,'0')}.${K.m.slice(5)}</span>`:''}</span><span class="iq">${t(o)}</span></div>`;
+  const dd=d=>String(d).padStart(2,'0')+'.'+K.m.slice(5);const wdn=d=>['вс','пн','вт','ср','чт','пт','сб'][new Date(+K.m.slice(0,4),+K.m.slice(5)-1,d).getDay()];
+  const pRow=(o,t)=>`<div class="itm"><span>${esc(cname(o.n))}${o.last?` <span class="of">· был ${dd(o.last)}</span>`:''}${o.md&&o.md.length&&t.md?`<span class="chips kv-md">${[...new Set(o.md)].sort((a,b)=>a-b).map(d=>`<span class="cp no">${dd(d)} ${wdn(d)}</span>`).join('')}</span>`:''}</span><span class="iq">${t(o)}</span></div>`;
+  const mt=o=>o.f?`${o.f} из ${o.p}`:`<b class="pct low">ни разу из ${o.p}</b>`;mt.md=1;
   $('kvpBody').innerHTML=`<div style="margin-top:14px">${tl(tiles)}</div>
     <div class="sec"><h2>Ритм дня <span class="of">медиана по рабочим дням</span></h2>${tl(rh)}</div>
     <div class="sec"><h2>По дням</h2><div class="glass an-mt"><div class="an-mr an-mh kv-d"><span>День</span><span>План</span><span>Вне</span><span>Начало–конец</span></div>${c.days.map(dRow).join('')}</div></div>
-    ${c.miss.length?`<div class="sec"><details class="pk glass" open><summary><span class="ln"><span><b>Не посещены</b> <span class="of">сначала — ни разу</span></span><em class="pct low">${c.miss.length}</em></span></summary><div>${c.miss.map(o=>pRow(o,o=>o.f?`${o.f} из ${o.p}`:`<b class="pct low">ни разу из ${o.p}</b>`)).join('')}</div></details></div>`:''}
+    ${c.miss.length?`<div class="sec"><details class="pk glass" open><summary><span class="ln"><span><b>Не посещены</b> <span class="of">сначала — ни разу</span></span><em class="pct low">${c.miss.length}</em></span></summary><div>${c.miss.map(o=>pRow(o,mt)).join('')}<p class="note" style="margin:8px 0 0">Красным — дни, когда точка стояла в маршруте, а отметки визита нет.</p></div></details></div>`:''}
+    ${c.mdays.length?`<div class="sec"><details class="pk glass"><summary><span class="ln"><span><b>Пропуски по дням</b> <span class="of">куда не заехал в этот день</span></span><em class="pct low">${c.mdays.length} дн.</em></span></summary><div>${c.mdays.map(o=>`<details class="kv-day"><summary><span>${dd(o.d)} <span class="of">${wdn(o.d)}</span></span><b class="pct low">${o.n.length} ${o.n.length%10===1&&o.n.length%100!==11?'точка':o.n.length%10>=2&&o.n.length%10<=4&&(o.n.length%100<10||o.n.length%100>=20)?'точки':'точек'}</b></summary>${o.n.map(n=>`<div class="itm"><span>${esc(cname(n))}</span></div>`).join('')}</details>`).join('')}</div></details></div>`:''}
     ${c.outP.length?`<div class="sec"><details class="pk glass"><summary><span class="ln"><span><b>Визиты вне плана</b> <span class="of">точки не по маршруту этого дня</span></span><em>${c.outP.length}</em></span></summary><div>${c.outP.map(o=>pRow(o,o=>o.o+' виз.')).join('')}</div></details></div>`:''}
     ${note}`;
 }
