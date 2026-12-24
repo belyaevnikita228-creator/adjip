@@ -642,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=86;
+const APPV=87;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -728,7 +728,8 @@ function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть к
 const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
 function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)));   // руководитель группы: только его ТП, без общего блока СВ
   const out=[];for(const r of R){
-    if(r.kind==='an'||r.kind==='pdz')continue;
+    if(r.kind==='an'||r.kind==='pdz'){if(G.has('мустафин никита'))out.push(r);continue}   // Анализ и ПДЗ пока только по ТП 8 = Мустафин
+    if(r.kind==='days'){const ag={};for(const [a,v] of Object.entries(r.ag||{}))if(inG(a))ag[a]=v;if(Object.keys(ag).length)out.push({...r,ag});continue}
     if(r.kind==='price'){const ci=r.cols.findIndex(c=>/приход/i.test(c));out.push(ci<0?r:{...r,cols:r.cols.filter((_,i)=>i!==ci),items:r.items.map(it=>it.filter((_,i)=>i!==4+ci))});continue}
     if(r.kind==='kvp'){out.push({...r,ag:r.ag.filter(a=>inG(a.a))});continue}
     if(r.kind==='pdt'){const t=r.tps.filter(t=>G.has(t.k));if(t.length)out.push({...r,tps:t});continue}
