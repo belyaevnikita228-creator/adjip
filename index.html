@@ -469,7 +469,7 @@ let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 // временные логины «как у СВ» (только просмотр): данные им раздаёт приложение СВ через tp_data; pin — закреплённая версия приложения
 // lim — урезанный набор: видит только разделы из BASE_FEATS (всё, что было на v57); новые разделы ему не показываются и их данные ему не отдаются
 const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',grp:kB},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
-const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd','rt']);
+const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
 const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
 let VIEW_EMAIL=null;
 function can(f){if(!VIEWER)return true;const v=vwOf(VIEW_EMAIL||cloud.cfg.email);return !(v&&v.lim)||BASE_FEATS.has(f)}   // новые разделы: if(!can('rating')) не показывать   // VIEWAS — СВ смотрит приложение глазами ТП   // ME — ФИО ТП, если вошёл торговый представитель (видит только свои цифры)
@@ -642,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=85;
+const APPV=86;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -738,7 +738,7 @@ function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)
   return {v:1,sv:1,grp:v.grp,reports:out,plans:{...plans,__m:M},rtg:rtgSnap()}}
 function svSnap(email){const o=lsGet();const v=vwOf(email);let R=o.reports||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
   if(v&&v.grp)return grpSnap(v,R);
-  return {v:1,sv:1,reports:R,plans,rtg:rtgSnap()}}
+  return {v:1,sv:1,reports:R,plans,rtg:v&&v.lim?null:rtgSnap()}}   // шефу рейтинг не отдаём (Leonid 24.12)
 function rtgSnap(){const R=rtGlob();return R?{out:R.out,skip:R.skip,per:R.per}:null}
 function useTP(d){TEAM=d.grp?ALLTP.filter(t=>d.grp.includes(key(t[0]))):TEAM_ALL.slice();if(d.sv){VIEWER=true;ME=null;RTG=d.rtg||null;split(d.reports||[]);plans=d.plans||{};document.documentElement.classList.remove('tpmode');cur=bookReport()||reports[0]||null;if(view==='pf'||!view)route();render();return}
   ans=d.an||[];kvps=[];RT_TP=d.rt||null;ME=d.me;plans=d.plans||{};reports=d.rep?[d.rep]:[];pdts=d.pdt?[d.pdt]:[];pdzs=d.pdz||[];prices=d.price?[d.price]:[];cur=bookReport()||reports[0]||null;
