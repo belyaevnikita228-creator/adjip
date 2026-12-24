@@ -448,7 +448,11 @@ let TEAM=[
   ['Маншук Кульсары','Кульсары','Есениязова Маншук'],['Лаура Кульсары','Кульсары','Есениязова Лаура']
 ];
 const TEAM_ALL=TEAM.slice();
+// Команда второго СВ (Шахова Анна): видна только через её вход и просмотровые входы с её группой; в обычном виде Leonid её нет
+const TEAM_B=[['Карапетьян Венера','КА'],['Маргарита Смирнова','ВС'],['Пак Валентина','ВС'],['Чурилова Анна','ВС'],['Щетинин Сергей','ВС']];   // ['ФИО как в 1С','канал']; планы — отчёт kind:'plan2'
+const ALLTP=[...TEAM_ALL,...TEAM_B];
 const key=s=>String(s).toLowerCase().replace(/ё/g,'е').split(/\s+/).filter(Boolean).slice(0,2).join(' ');
+const kB=TEAM_B.map(t=>key(t[0]));
 const teamOf=a=>{const k=key(a);const t=TEAM.find(x=>key(x[0])===k);return t?t[1]:null};
 function cleanName(s){
   let x=String(s??'').replace(/\s+/g,' ').trim();
@@ -464,7 +468,7 @@ let reports=[], cur=null, plans={}, sortBy='s', open=null, pending=null;
 let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 // временные логины «как у СВ» (только просмотр): данные им раздаёт приложение СВ через tp_data; pin — закреплённая версия приложения
 // lim — урезанный набор: видит только разделы из BASE_FEATS (всё, что было на v57); новые разделы ему не показываются и их данные ему не отдаются
-const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат'},'ilya@tp.local':{n:'Илья'},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
+const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',grp:kB},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
 const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
 const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
 let VIEW_EMAIL=null;
@@ -622,11 +626,11 @@ function lsSet(o){try{localStorage.setItem(LS,JSON.stringify(o));return}catch(e)
 const dayK=t=>{const d=new Date(t);return d.getFullYear()*400+d.getMonth()*32+d.getDate()};
 function slim(list){                               // по одной (самой свежей) копии: отчёт 1С на подразделение и месяц (3 последних месяца), ПДТ на месяц, ПДЗ на маршрут, прайс
   const by=new Map();for(const r of [...list].sort((a,b)=>b.at-a.at)){
-    const k=r.kind==='price'?'price':r.kind==='an'?'an|'+r.seg+'|'+r.ctr:r.kind==='pdz'?'pdz|'+r.seg:r.kind==='pdt'?'pdt|'+r.m:r.kind==='kvp'?'kvp|'+r.m:r.kind==='days'?'days|'+r.seg+'|'+r.m:'r|'+(r.sub||'')+'|'+(r.from||'').slice(0,7)+'|'+(r.kind||'');
+    const k=r.kind==='price'?'price':r.kind==='an'?'an|'+r.seg+'|'+r.ctr:r.kind==='pdz'?'pdz|'+r.seg:r.kind==='pdt'?'pdt|'+r.m:r.kind==='kvp'?'kvp|'+r.m:r.kind==='days'?'days|'+r.seg+'|'+r.m:r.kind==='plan2'?'plan2|'+r.team+'|'+r.m:'r|'+(r.sub||'')+'|'+(r.from||'').slice(0,7)+'|'+(r.kind||'');
     if(!by.has(k))by.set(k,r);else if(r.kind==='grouped'&&!by.has(k+'|p')&&dayK(r.at)<dayK(by.get(k).at))by.set(k+'|p',r)}   // + копия за прошлый день: «последние заявки»
   const L=[...by.values()];const ms=[...new Set(L.filter(r=>r.kind==='grouped').map(r=>(r.from||'').slice(0,7)))].sort().slice(-3);
   return L.filter(r=>r.kind!=='grouped'||ms.includes((r.from||'').slice(0,7)))}
-function split(list){ans=list.filter(r=>r.kind==='an');kvps=list.filter(r=>r.kind==='kvp');dayss=list.filter(r=>r.kind==='days');pdts=list.filter(r=>r.kind==='pdt');prices=list.filter(r=>r.kind==='price');pdzs=list.filter(r=>r.kind==='pdz');reports=list.filter(r=>!['pdt','price','pdz','an','kvp','days'].includes(r.kind))}
+function split(list){ans=list.filter(r=>r.kind==='an');kvps=list.filter(r=>r.kind==='kvp');dayss=list.filter(r=>r.kind==='days');pdts=list.filter(r=>r.kind==='pdt');prices=list.filter(r=>r.kind==='price');pdzs=list.filter(r=>r.kind==='pdz');reports=list.filter(r=>!['pdt','price','pdz','an','kvp','days','plan2'].includes(r.kind))}
 async function saveReport(rep){
   const o=lsGet();o.reports=slim([rep,...(o.reports||[]).filter(r=>r.id!==rep.id)]);lsSet(o);
   if(cloud.on()&&!ME&&!VIEWER)try{await cloud.putReport(rep);status()}catch(e){status('Отчёт сохранён на устройстве, в облако не ушёл: '+e.message+'. Нажмите «Облако» → «Обновить данные», когда появится связь.')}
@@ -638,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=81;
+const APPV=83;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -709,7 +713,7 @@ function viewAs(agent){                         // СВ: показать при
   if(agent[0]==='@'){const em=agent.slice(1),v=vwOf(em);if(!v)return;const d=svSnap(em);VIEWAS=agent;VIEW_EMAIL=em;$('asTxt').textContent='Вид: '+v.n;$('asBar').classList.remove('hidden');RT_TP=null;ME=null;useTP(d);asFill();location.hash='';route();render();return}
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');useTP(d);asFill();location.hash='tp/'+encodeURIComponent(key(d.me))}
-const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП'};
+const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'команда Анны','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
 function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;
   const cv=VIEWAS&&VIEWAS[0]==='@'?vwOf(VIEWAS.slice(1)):null;const ct=VIEWAS&&!cv?TEAM_ALL.find(t=>t[0]===VIEWAS):null;
   $('asCur').textContent=cv?'Вид: '+cv.n:ct?'Вид ТП: '+(ct[2]||ct[0]):'Я — супервайзер (всё)';
@@ -725,12 +729,13 @@ function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)
     if(r.kind==='kvp'){out.push({...r,ag:r.ag.filter(a=>inG(a.a))});continue}
     if(r.kind==='pdt'){const t=r.tps.filter(t=>G.has(t.k));if(t.length)out.push({...r,tps:t});continue}
     if(Array.isArray(r.agents))out.push({...r,agents:r.agents.filter(a=>inG(a.a))});}
-  const M={};for(const [m,B] of Object.entries(plans.__m||{})){const b={};for(const [k,e] of Object.entries(B))if(G.has(k))b[k]=e;M[m]=b}
+  const M={};for(const [m,B] of Object.entries(plans.__m||{})){const b={};for(const [k,e] of Object.entries(B))if(G.has(k))b[k]=e;if(Object.keys(b).length)M[m]=b}
+  for(const r of R.filter(r=>r.kind==='plan2'))for(const t of r.tps){const k=key(t.name);if(!G.has(k))continue;(M[r.m]||(M[r.m]={}))[k]={name:t.name,p:t.p,f:t.f,ak:t.ak,akp:t.akp}}
   return {v:1,sv:1,grp:v.grp,reports:out,plans:{...plans,__m:M}}}
 function svSnap(email){const o=lsGet();const v=vwOf(email);let R=o.reports||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
   if(v&&v.grp)return grpSnap(v,R);
   return {v:1,sv:1,reports:R,plans}}
-function useTP(d){TEAM=d.grp?TEAM_ALL.filter(t=>d.grp.includes(key(t[0]))):TEAM_ALL.slice();if(d.sv){VIEWER=true;ME=null;split(d.reports||[]);plans=d.plans||{};document.documentElement.classList.remove('tpmode');cur=bookReport()||reports[0]||null;if(view==='pf'||!view)route();render();return}
+function useTP(d){TEAM=d.grp?ALLTP.filter(t=>d.grp.includes(key(t[0]))):TEAM_ALL.slice();if(d.sv){VIEWER=true;ME=null;split(d.reports||[]);plans=d.plans||{};document.documentElement.classList.remove('tpmode');cur=bookReport()||reports[0]||null;if(view==='pf'||!view)route();render();return}
   ans=d.an||[];kvps=[];RT_TP=d.rt||null;ME=d.me;plans=d.plans||{};reports=d.rep?[d.rep]:[];pdts=d.pdt?[d.pdt]:[];pdzs=d.pdz||[];prices=d.price?[d.price]:[];cur=bookReport()||reports[0]||null;
   document.documentElement.classList.add('tpmode');if(view==='pf'||!view)route();render()}
 function status(err){
