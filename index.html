@@ -642,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=90;
+const APPV=91;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1610,6 +1610,7 @@ function renderTP(){
     <div class="tiles">${tiles.map(([t,v,cl])=>`<div class="tile"><span>${t}</span><b class="${cl||''}">${esc(v)}</b></div>`).join('')}</div>`)}
     ${(()=>{const o=ME?RT_TP:(can('rt')?rtFor(x.a):null);return o?fold('rt','Рейтинг','',`<div class="dash">${ME?rtHomeTp(o):rtCard(o)}</div>`):''})()}
     <div class="fold-all"><button type="button" data-foldall="0">Свернуть всё</button><button type="button" data-foldall="1">Развернуть всё</button></div>
+    ${(()=>{const rr=r.r1c||r1c(ymOf(r));const z=rr&&rr.agents.find(q=>key(q.a)===key(x.a));return z&&z.old?`<p class="note" style="margin-top:10px">Суммы — по свежей выгрузке 1С. Точки и АКБ — по выгрузке за ${esc(z.old)}: в свежей выгрузке нет разбивки по клиентам.</p>`:''})()}
     ${ddHtml(r,x)}
     ${daysHtml(r,x)}
     ${ks.length?fold('ctr','По контрактам',ks.length,`<div class="glass">${ks.map(ctr1).join('')}</div>`):''}
