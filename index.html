@@ -638,7 +638,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=92;
+const APPV=93;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -754,7 +754,10 @@ let syncing=false;
 async function sync(){
   if(!cloud.on()||syncing)return;syncing=true;
   try{await cloud.role();
-    if(ME||VIEWER){await cloud.pullTP();if(VIEWAS&&FULLV()){SVS=null;viewAs(VIEWAS,true)}status();asFill();return}
+    if(ME||VIEWER){   // один аккаунт — одно устройство: новый вход забирает аккаунт, прежнее устройство выходит (проверка и в базе, RLS tp_data)
+      const cs=await cloud.api('rpc/claim_session',{method:'POST',body:JSON.stringify({force:!!cloud.fresh})}).catch(()=>null);cloud.fresh=false;
+      if(cs&&cs.ok===false){$('nOut').onclick();showLogin('Ваш аккаунт открыт на другом устройстве. Войдите снова — тогда вход там отключится.');return}
+      await cloud.pullTP();if(VIEWAS&&FULLV()){SVS=null;viewAs(VIEWAS,true)}status();asFill();return}
     await cloud.pull();if(seedUp())savePlans();cur=bookReport()||reports[0]||null;if(VIEWAS){SVS=null;viewAs(VIEWAS,true)}else render();status();
     asFill();if(ADMIN)await cloud.publishTP().catch(e=>console.warn('publishTP',e));}   // срезы считаются по полным данным СВ (asBase), даже если открыт «Смотреть как»
   catch(e){if(e.auth)showLogin('Вход потерян, войдите снова.');else if(e.empty)status('Данных пока нет: '+e.message+'.');else if(e.network)status('Нет связи с облаком, показаны сохранённые данные.');else status('Облако ответило ошибкой: '+e.message+'. Показаны сохранённые данные.')}
@@ -765,7 +768,7 @@ $('lForm').addEventListener('submit',async e=>{
   if(!email||!pass){$('l_msg').textContent='Введите логин и пароль.';return}
   if(!email.includes('@'))email+='@tp.local';   // короткий логин ТП: mustafin → mustafin@tp.local
   $('l_btn').disabled=true;$('l_msg').textContent='Вхожу…';
-  try{cloud.cfg={url:cloud.cfg.url||DEF.url,key:cloud.cfg.key||DEF.key,email,remember:$('l_rem').checked};await cloud.login(email,pass);try{sessionStorage.setItem('tp-s','1')}catch(_){}$('login').classList.add('hidden');$('l_pass').value='';$('l_msg').textContent='';await sync()}
+  try{cloud.cfg={url:cloud.cfg.url||DEF.url,key:cloud.cfg.key||DEF.key,email,remember:$('l_rem').checked};await cloud.login(email,pass);cloud.fresh=true;try{sessionStorage.setItem('tp-s','1')}catch(_){}$('login').classList.add('hidden');$('l_pass').value='';$('l_msg').textContent='';await sync()}
   catch(e){cloud.cfg.refresh=null;cloud.save();$('l_msg').textContent=e.network?'Нет связи с интернетом.':'Не удалось войти: '+(/invalid login/i.test(e.message)?'неверный логин или пароль':e.message)}
   finally{$('l_btn').disabled=false}
 });
