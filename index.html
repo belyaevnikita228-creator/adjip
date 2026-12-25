@@ -578,12 +578,8 @@ function parsePlanBook(wb,year){
 }
 
 const SEED_V=3;
-const SV_EXTRA={'2026-12':{'Red Bull':5000000}};   // общий план СВ Беляев Никита, декабрь: Red Bull 5 млн (со скриншота Leonid 16.12)
+let SV_EXTRA={};   // доп. план СВ вне книги (Red Bull): приходит отчётом kind:'svx' из облака, в файле цифр нет
 const SEED={};
-/* ---------- upload flow ---------- */
-window.addEventListener('error',e=>{try{status('Ошибка: '+(e.message||'неизвестная'))}catch(_){}});
-window.addEventListener('unhandledrejection',e=>{try{status('Ошибка: '+((e.reason&&e.reason.message)||e.reason||'неизвестная'))}catch(_){}});
-window.importB64=(name,b64)=>{try{const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);handleFile(new File([u],name))}catch(e){alertBox('Не удалось открыть файл: '+e.message)}};
 async function handleFile(f){
   if(typeof XLSX==='undefined'){alertBox('Не загрузилась библиотека для чтения Excel. Проверьте интернет и обновите страницу.');return}
   try{
@@ -630,7 +626,7 @@ function slim(list){                               // по одной (само�
     if(!by.has(k))by.set(k,r);else if(r.kind==='grouped'&&!by.has(k+'|p')&&dayK(r.at)<dayK(by.get(k).at))by.set(k+'|p',r)}   // + копия за прошлый день: «последние заявки»
   const L=[...by.values()];const ms=[...new Set(L.filter(r=>r.kind==='grouped').map(r=>(r.from||'').slice(0,7)))].sort().slice(-3);
   return L.filter(r=>r.kind!=='grouped'||ms.includes((r.from||'').slice(0,7)))}
-function split(list){plan2s=list.filter(r=>r.kind==='plan2');ans=list.filter(r=>r.kind==='an');kvps=list.filter(r=>r.kind==='kvp');dayss=list.filter(r=>r.kind==='days');pdts=list.filter(r=>r.kind==='pdt');prices=list.filter(r=>r.kind==='price');pdzs=list.filter(r=>r.kind==='pdz');reports=list.filter(r=>!['pdt','price','pdz','an','kvp','days','plan2'].includes(r.kind))}
+function split(list){{const x=list.filter(r=>r.kind==='svx').sort((a,b)=>b.at-a.at)[0];SV_EXTRA=x&&x.m||{}}plan2s=list.filter(r=>r.kind==='plan2');ans=list.filter(r=>r.kind==='an');kvps=list.filter(r=>r.kind==='kvp');dayss=list.filter(r=>r.kind==='days');pdts=list.filter(r=>r.kind==='pdt');prices=list.filter(r=>r.kind==='price');pdzs=list.filter(r=>r.kind==='pdz');reports=list.filter(r=>!['pdt','price','pdz','an','kvp','days','plan2','svx'].includes(r.kind))}
 async function saveReport(rep){
   const o=lsGet();o.reports=slim([rep,...(o.reports||[]).filter(r=>r.id!==rep.id)]);lsSet(o);
   if(cloud.on()&&!ME&&!VIEWER)try{await cloud.putReport(rep);status()}catch(e){status('Отчёт сохранён на устройстве, в облако не ушёл: '+e.message+'. Нажмите «Облако» → «Обновить данные», когда появится связь.')}
@@ -642,7 +638,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=91;
+const APPV=92;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -727,7 +723,7 @@ function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть к
   const sv={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL};
   ({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG}=SVS);TEAM=TEAM_ALL.slice();VIEWER=false;ME=null;VIEW_EMAIL=null;cur=bookReport()||reports[0]||null;
   try{return fn()}finally{({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL}=sv)}}
-const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
+const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an','svx',undefined,'']);
 function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)));   // руководитель группы: только его ТП, без общего блока СВ
   const out=[];for(const r of R){
     if(r.kind==='an'||r.kind==='pdz'){if(G.has('мустафин никита'))out.push(r);continue}   // Анализ и ПДЗ пока только по ТП 8 = Мустафин
