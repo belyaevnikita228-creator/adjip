@@ -468,7 +468,7 @@ let reports=[], cur=null, plans={}, sortBy='s', open=null, pending=null;
 let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 // временные логины «как у СВ» (только просмотр): данные им раздаёт приложение СВ через tp_data; pin — закреплённая версия приложения
 // lim — урезанный набор: видит только разделы из BASE_FEATS (всё, что было на v57); новые разделы ему не показываются и их данные ему не отдаются
-const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',grp:kB},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
+const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',full:1},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
 const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
 const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
 let VIEW_EMAIL=null;
@@ -642,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=87;
+const APPV=88;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -708,23 +708,24 @@ function sliceFor(agent){                          // всё, что нужно 
     pdt:t?{...P,tps:[t]}:null,pdz:pdzList().filter(r=>key(r.tp||'')===k),price:pr,rt:(()=>{try{return rtFor(agent)}catch(e){return null}})()}}
 function viewAs(agent,keep){                         // СВ: показать приложение так, как его видит ТП (или просмотровый вход: '@'+email)
   VIEW_EMAIL=null;VIEWER=false;TEAM=TEAM_ALL.slice();
-  if(!agent){RT_TP=null;if(SVS){({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');asFill();cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
-  if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss};else({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss}=SVS);cur=bookReport()||reports[0]||null;
+  if(!agent){RT_TP=null;VIEWER=FULLV();if(SVS){({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG}=SVS);SVS=null}VIEWAS=null;ME=null;document.documentElement.classList.remove('tpmode');$('asBar').classList.add('hidden');asFill();cur=bookReport()||reports[0]||null;location.hash='pf';route();render();return}
+  if(!SVS)SVS={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG};else({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG}=SVS);cur=bookReport()||reports[0]||null;
   if(agent[0]==='@'){const em=agent.slice(1),v=vwOf(em);if(!v)return;const d=svSnap(em);VIEWAS=agent;VIEW_EMAIL=em;$('asTxt').textContent='Вид: '+v.n;$('asBar').classList.remove('hidden');RT_TP=null;ME=null;useTP(d);asFill();if(!keep)location.hash='';route();render();return}
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');useTP(d);asFill();if(keep){route();render()}else location.hash='tp/'+encodeURIComponent(key(d.me))}
-const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'команда Анны','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
-function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}$('asBox').classList.toggle('hidden',!ADMIN);if(!ADMIN)return;
+const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'как у СВ','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
+function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}const AS=ADMIN||FULLV();$('asBox').classList.toggle('hidden',!AS);if(!AS)return;
   const cv=VIEWAS&&VIEWAS[0]==='@'?vwOf(VIEWAS.slice(1)):null;const ct=VIEWAS&&!cv?TEAM_ALL.find(t=>t[0]===VIEWAS):null;
   $('asCur').textContent=cv?'Вид: '+cv.n:ct?'Вид ТП: '+(ct[2]||ct[0]):'Я — супервайзер (всё)';
   const it=(v,nm,sub,col,av)=>`<button type="button" class="as-it${v===''?' me':''}" data-as="${esc(v)}" aria-pressed="${(VIEWAS||'')===v}"><span class="rt-av sm" style="--c:${col}">${esc(av||ini(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${esc(sub)}</small></span></button>`;
-  $('asList').innerHTML=`<div class="as-grid">${it('','Я — супервайзер','все данные','#4f8bff','СВ')}</div><h4>Торговые представители</h4><div class="as-grid">${TEAM_ALL.map(t=>it(t[0],t[0].split(' ')[0],t[1],'#3ddc97',ini(t[2]||t[0]))).join('')}</div><h4>Руководители</h4><div class="as-grid">${Object.entries(VIEWERS).map(([e,v])=>it('@'+e,v.n,VW_NOTE[e]||'полный вид','#a07cff')).join('')}</div>`}
+  $('asList').innerHTML=`<div class="as-grid">${it('','Я — супервайзер','все данные','#4f8bff','СВ')}</div><h4>Торговые представители</h4><div class="as-grid">${TEAM_ALL.map(t=>it(t[0],t[0].split(' ')[0],t[1],'#3ddc97',ini(t[2]||t[0]))).join('')}</div><h4>Руководители</h4><div class="as-grid">${Object.entries(VIEWERS).filter(([e])=>e!==cloud.cfg.email).map(([e,v])=>it('@'+e,v.n,VW_NOTE[e]||'полный вид','#a07cff')).join('')}</div>`}
 function asSheet(on){$('asSheet').classList.toggle('hidden',!on);if(on){asFill();drawer(false)}}
 let LOGINS=[];
+const FULLV=()=>!!cloud.cfg.viewer&&!!(vwOf(cloud.cfg.email)||{}).full;   // просмотровый вход «как у СВ» (Ренат, Leonid 25.12): всё + «Смотреть как»
 function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть как»: на время расчёта вернуть данные СВ
-  const sv={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,TEAM,cur,VIEWER,ME,VIEW_EMAIL};
-  ({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss}=SVS);TEAM=TEAM_ALL.slice();VIEWER=false;ME=null;VIEW_EMAIL=null;cur=bookReport()||reports[0]||null;
-  try{return fn()}finally{({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,TEAM,cur,VIEWER,ME,VIEW_EMAIL}=sv)}}
+  const sv={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL};
+  ({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG}=SVS);TEAM=TEAM_ALL.slice();VIEWER=false;ME=null;VIEW_EMAIL=null;cur=bookReport()||reports[0]||null;
+  try{return fn()}finally{({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL}=sv)}}
 const BASE_KINDS=new Set(['grouped','pdt','pdz','price','an',undefined,'']);
 function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)));   // руководитель группы: только его ТП, без общего блока СВ
   const out=[];for(const r of R){
@@ -737,7 +738,7 @@ function grpSnap(v,R){const G=new Set(v.grp);const inG=a=>G.has(key(cleanName(a)
   const M={};for(const [m,B] of Object.entries(plans.__m||{})){const b={};for(const [k,e] of Object.entries(B))if(G.has(k))b[k]=e;if(Object.keys(b).length)M[m]=b}
   for(const r of R.filter(r=>r.kind==='plan2'))for(const t of r.tps){const k=key(t.name);if(!G.has(k))continue;(M[r.m]||(M[r.m]={}))[k]={name:t.name,p:t.p,f:t.f,ak:t.ak,akp:t.akp}}
   return {v:1,sv:1,grp:v.grp,reports:out,plans:{...plans,__m:M},rtg:rtgSnap()}}
-function svSnap(email){const o=lsGet();const v=vwOf(email);let R=o.reports||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
+function svSnap(email){const o=lsGet();const v=vwOf(email);let R=(FULLV()?o.tp&&o.tp.reports:o.reports)||[];if(v&&v.lim)R=R.filter(r=>BASE_KINDS.has(r.kind));   // урезанному — только данные базовых разделов
   if(v&&v.grp)return grpSnap(v,R);
   return {v:1,sv:1,reports:R,plans,rtg:v&&v.lim?null:rtgSnap()}}   // шефу рейтинг не отдаём (Leonid 24.12)
 function rtgSnap(){const R=rtGlob();return R?{out:R.out,skip:R.skip,per:R.per}:null}
@@ -756,7 +757,7 @@ let syncing=false;
 async function sync(){
   if(!cloud.on()||syncing)return;syncing=true;
   try{await cloud.role();
-    if(ME||VIEWER){await cloud.pullTP();status();return}
+    if(ME||VIEWER){await cloud.pullTP();if(VIEWAS&&FULLV()){SVS=null;viewAs(VIEWAS,true)}status();asFill();return}
     await cloud.pull();if(seedUp())savePlans();cur=bookReport()||reports[0]||null;if(VIEWAS){SVS=null;viewAs(VIEWAS,true)}else render();status();
     asFill();if(ADMIN)await cloud.publishTP().catch(e=>console.warn('publishTP',e));}   // срезы считаются по полным данным СВ (asBase), даже если открыт «Смотреть как»
   catch(e){if(e.auth)showLogin('Вход потерян, войдите снова.');else if(e.empty)status('Данных пока нет: '+e.message+'.');else if(e.network)status('Нет связи с облаком, показаны сохранённые данные.');else status('Облако ответило ошибкой: '+e.message+'. Показаны сохранённые данные.')}
