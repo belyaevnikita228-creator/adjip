@@ -640,7 +640,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=94;
+const APPV=95;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -1300,7 +1300,9 @@ $('anBody').addEventListener('click',e=>{const t=e.target;const keep=()=>{const 
 function kvpOf(){return kvps.slice().sort((a,b)=>b.at-a.at)[0]||null}
 const hm=m=>m==null?'—':String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
 const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);const i=s.length>>1;return s.length%2?s[i]:(s[i-1]+s[i])/2};
-const kvpTeam=K=>K?K.ag.filter(x=>teamOf(cleanName(x.a))):[];
+const kvpAll=()=>(ADMIN||FULLV())&&!VIEWAS;   // владелец и Ренат видят КВП всех ТП, включая команду Анны
+const chOf=a=>teamOf(a)||(kvpAll()?((ALLTP.find(t=>key(t[0])===key(cleanName(a)))||[])[1]||null):null);
+const kvpTeam=K=>K?K.ag.filter(x=>chOf(cleanName(x.a))):[];
 function kvpCalc(K,x){
   const k=key(cleanName(x.a));const ex=new Set((K.ex||{})[k]||[]);
   const R=x.r.filter(z=>z[0]<=K.ud&&!ex.has(z[0]));
@@ -1378,7 +1380,7 @@ function renderKvp(){
   const c=kvpKey?cs.find(z=>z.k===kvpKey):null;
   if(!c){const P=cs.reduce((a,z)=>a+z.P,0),F=cs.reduce((a,z)=>a+z.F,0),pc=P?F/P*100:null;
     $('kvpBody').innerHTML=`<div class="dash" style="margin-top:14px"><div class="card w4"><div class="ringwrap"><div style="display:grid;gap:4px"><span class="hello">Посещено по плану</span><div class="huge">${fmt(F)} <small>из ${fmt(P)}</small></div><div class="of">не посещено ${fmt(P-F)} · вне плана ${fmt(cs.reduce((a,z)=>a+z.O,0))}</div></div>${pc!=null?ring(pc,{size:110,c:TC[kvpTone(pc)],txt:Math.round(pc)+'%',sub:'посещений'}):''}</div></div></div>
-    <div class="cards" style="padding-top:14px">${cs.sort((a,b)=>(a.pct??999)-(b.pct??999)).map(z=>`<button type="button" class="tpc" data-kvp="${esc(z.k)}"><span class="info"><span><span class="nm">${esc(short(z.a))}</span><span class="ch">${esc(teamOf(z.a)||'')}</span></span><span><span class="big">${z.pct!=null?Math.round(z.pct)+'%':'—'}</span> <span class="of">${fmt(z.F)} из ${fmt(z.P)} плановых</span></span></span>${z.pct!=null?ring(z.pct,{size:64,sw:7,c:TC[kvpTone(z.pct)],txt:Math.round(z.pct)+'%'}):'<span></span>'}
+    <div class="cards" style="padding-top:14px">${cs.sort((a,b)=>(a.pct??999)-(b.pct??999)).map(z=>`<button type="button" class="tpc" data-kvp="${esc(z.k)}"><span class="info"><span><span class="nm">${esc(short(z.a))}</span><span class="ch">${esc(chOf(z.a)||'')}</span></span><span><span class="big">${z.pct!=null?Math.round(z.pct)+'%':'—'}</span> <span class="of">${fmt(z.F)} из ${fmt(z.P)} плановых</span></span></span>${z.pct!=null?ring(z.pct,{size:64,sw:7,c:TC[kvpTone(z.pct)],txt:Math.round(z.pct)+'%'}):'<span></span>'}
       ${z.P?`<div class="bar"><i class="${kvpTone(z.pct)}" style="width:${Math.min(z.pct,100).toFixed(1)}%"></i><b style="left:80%" title="норма 80%"></b></div>`:''}
       <span class="sm"><span>Не посещено <b class="${z.P-z.F?'pct low':''}">${fmt(z.P-z.F)}</b></span><span>Вне плана <b>${fmt(z.O)}</b></span><span>Начинает <b class="${z.s>630?'pct low':''}">${hm(z.s)}</b></span><span>Заканчивает <b class="${z.e!=null&&z.e<840?'pct low':''}">${hm(z.e)}</b></span>${z.bs>10?`<span>Пачкой <b class="pct low">${Math.round(z.bs)}%</b></span>`:''}</span></button>`).join('')}</div>${note}`;return}
   $('ttl').textContent=short(c.a);
