@@ -384,6 +384,7 @@ input[type=search][id]{-webkit-appearance:none;appearance:none;min-height:48px;b
 <div id="v-an" class="hidden"><main class="wrap" id="anBody"></main></div>
 <div id="v-kvp" class="hidden"><main class="wrap" id="kvpBody"></main></div>
 <div id="v-tt" class="hidden"><main class="wrap" id="ttBody"></main></div>
+<div id="v-dev" class="hidden"><main class="wrap" id="devBody"></main></div>
 <div id="v-rt" class="hidden"><main class="wrap" id="rtBody"></main></div>
 <button type="button" id="cartFab" aria-label="Открыть корзину">🛒 Корзина <i id="cartN">0</i> <span id="cartS"></span></button>
 <div id="cart" aria-hidden="true" role="dialog" aria-label="Корзина"><div class="bg" id="cartBg"></div><div class="sheet" id="cartBody"></div></div>
@@ -400,6 +401,7 @@ input[type=search][id]{-webkit-appearance:none;appearance:none;min-height:48px;b
   <nav aria-label="Разделы">
     <h2>ADJIP Analitics</h2>
     <button type="button" data-v="tt" aria-current="false" id="nTT">Торговые точки</button>
+    <button type="button" data-v="dev" aria-current="false" id="nDev" class="hidden">Разработчик</button>
     <button type="button" data-v="price" aria-current="false">Прайс-лист и корзина</button>
     <div id="asBox" class="hidden"><span class="note" style="margin:0 0 6px;display:block">Смотреть как</span><button type="button" id="asOpen"><b id="asCur">Я — супервайзер</b><span class="chev">›</span></button></div>
     <button type="button" id="nSync">Обновить данные</button>
@@ -638,7 +640,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=93;
+const APPV=94;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -710,13 +712,48 @@ function viewAs(agent,keep){                         // СВ: показать �
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');useTP(d);asFill();if(keep){route();render()}else location.hash='tp/'+encodeURIComponent(key(d.me))}
 const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'как у СВ','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
-function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}const AS=ADMIN||FULLV();$('asBox').classList.toggle('hidden',!AS);if(!AS)return;
+function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}{const d=$('nDev');if(d)d.classList.toggle('hidden',!ADMIN||!!VIEWAS)}const AS=ADMIN||FULLV();$('asBox').classList.toggle('hidden',!AS);if(!AS)return;
   const cv=VIEWAS&&VIEWAS[0]==='@'?vwOf(VIEWAS.slice(1)):null;const ct=VIEWAS&&!cv?TEAM_ALL.find(t=>t[0]===VIEWAS):null;
   $('asCur').textContent=cv?'Вид: '+cv.n:ct?'Вид ТП: '+(ct[2]||ct[0]):'Я — супервайзер (всё)';
   const it=(v,nm,sub,col,av)=>`<button type="button" class="as-it${v===''?' me':''}" data-as="${esc(v)}" aria-pressed="${(VIEWAS||'')===v}"><span class="rt-av sm" style="--c:${col}">${esc(av||ini(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${esc(sub)}</small></span></button>`;
   $('asList').innerHTML=`<div class="as-grid">${it('','Я — супервайзер','все данные','#4f8bff','СВ')}</div><h4>Торговые представители</h4><div class="as-grid">${TEAM_ALL.map(t=>it(t[0],t[0].split(' ')[0],t[1],'#3ddc97',ini(t[2]||t[0]))).join('')}</div><h4>Руководители</h4><div class="as-grid">${Object.entries(VIEWERS).filter(([e])=>e!==cloud.cfg.email).map(([e,v])=>it('@'+e,v.n,VW_NOTE[e]||'полный вид','#a07cff')).join('')}</div>`}
 function asSheet(on){$('asSheet').classList.toggle('hidden',!on);if(on){asFill();drawer(false)}}
 let LOGINS=[];
+/* ---------- присутствие: кто с какого устройства и сидит ли в приложении (раздел «Разработчик», только СВ) ---------- */
+function devName(){const u=navigator.userAgent||'';let d='';const a=u.match(/Android [\d.]+;\s*([^;)]+)/);
+  if(a)d=a[1].replace(/\s*Build\/.*$/,'').trim();else if(/iPhone/.test(u))d='iPhone';else if(/iPad/.test(u))d='iPad';else if(/Windows/.test(u))d='Компьютер Windows';else if(/Mac OS X/.test(u))d='Mac';else if(/Linux/.test(u))d='Linux';
+  if(/^K$/.test(d)||!d)d=localStorage.getItem('tp-model')||(/Android/.test(u)?'Android':d||'неизвестно');
+  if(/^SM-/.test(d))d='Samsung '+d;
+  const how=window.Android?'приложение':location.protocol==='file:'?'файл на ПК':(window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'сайт на экране':'сайт в браузере';return d+' · '+how}
+let pingT=0;
+try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues)navigator.userAgentData.getHighEntropyValues(['model']).then(v=>{if(v&&v.model)localStorage.setItem('tp-model',v.model)}).catch(()=>{})}catch(_){}   // Chrome прячет модель в userAgent
+function ping(vis){if(!cloud.on())return;const v=vis===undefined?!document.hidden:vis;
+  cloud.api('rpc/ping',{method:'POST',keepalive:!v,body:JSON.stringify({p_device:devName(),p_ua:navigator.userAgent.slice(0,400),p_ver:APPV,p_page:(location.hash.slice(1).split('/')[0]||'главная'),p_visible:v})}).catch(()=>{})}
+setInterval(()=>{if(!document.hidden)ping(true)},30000);
+document.addEventListener('visibilitychange',()=>ping(!document.hidden));
+window.addEventListener('hashchange',()=>{clearTimeout(pingT);pingT=setTimeout(()=>ping(),1500)});
+let devRows=null,devErr='',devT=0,devAt=0;
+async function devLoad(){try{devRows=await cloud.api('rpc/presence',{method:'POST',body:'{}'});devErr='';devAt=Date.now()}catch(e){devErr=/presence|404|not find|schema cache/i.test(e.message)?'sql':e.message}if(view==='dev')renderDev()}
+function renderDev(){if(view!=='dev'){clearInterval(devT);devT=0;return}
+  $('ttl').textContent='Разработчик';$('sub').textContent='кто в приложении · обновляется каждые 10 с';
+  if(!devT){devT=setInterval(devLoad,10000);devLoad()}
+  const el=$('devBody');if(!ADMIN){el.innerHTML='<p class="empty">Раздел только для руководителя.</p>';return}
+  if(devErr==='sql'){el.innerHTML='<p class="empty">Нужно один раз выполнить в Supabase файл supabase-presence.sql (он в чате).</p>';return}
+  if(devErr){el.innerHTML=`<p class="empty">Не удалось загрузить: ${esc(devErr)}</p>`;return}
+  if(!devRows){el.innerHTML='<p class="empty">Загружаю…</p>';return}
+  const nowS=devRows[0]?new Date(devRows[0].now).getTime():Date.now();const skew=Date.now()-nowS;
+  const ago=t=>{const m=Math.round((Date.now()-skew-new Date(t).getTime())/60000);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.floor(m/60)+' ч назад':Math.floor(m/1440)+' дн назад'};
+  const st=r=>{const age=(Date.now()-skew-new Date(r.at).getTime())/1000;return !r.current?['old','вход отключён (вошли с другого устройства)']:age<75&&r.visible?['on','в приложении']:age<600&&!r.visible?['bg','свернул '+ago(r.at)]:['off','был '+ago(r.at)]};
+  const nm=r=>{const v=VIEWERS[r.email];if(v)return v.n;if(!r.agent)return r.email===cloud.cfg.email?'Вы (СВ)':r.email;return short(r.agent)};
+  const C={on:'#3ddc97',bg:'#ffc04d',off:'#8a93a6',old:'#e5484d'};
+  const by={};for(const r of devRows)(by[r.email]||(by[r.email]=[])).push(r);
+  const users=Object.entries(by).map(([e,R])=>({e,R,best:R.map(st).sort((a,b)=>['on','bg','off','old'].indexOf(a[0])-['on','bg','off','old'].indexOf(b[0]))[0][0]})).sort((a,b)=>['on','bg','off','old'].indexOf(a.best)-['on','bg','off','old'].indexOf(b.best)||new Date(b.R[0].at)-new Date(a.R[0].at));
+  const on=users.filter(u=>u.best==='on').length,bg=users.filter(u=>u.best==='bg').length;
+  const PG={'':'Главная','главная':'Главная',pf:'Главная',plan:'План',pdt:'ПДТ',pdz:'ПДЗ',tp:'Карточка ТП',rt:'Рейтинг',kvp:'КВП',an:'Анализ',tt:'Торговые точки',price:'Прайс',dev:'Разработчик'};
+  el.innerHTML=`<div class="dash" style="margin-top:14px"><div class="card w4"><h3>Сейчас</h3><div class="huge">${on} <small>в приложении</small></div><div class="of">${bg} свернули · всего входов за 30 дней: ${devRows.length} · обновлено ${new Date(devAt).toLocaleTimeString('ru-RU')}</div></div></div>
+  <div class="sec"><div class="glass">${users.map(u=>`<details class="dy-pt"${u.best==='on'?' open':''}><summary><span class="pn"><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${C[u.best]};margin-right:8px"></i><b>${esc(nm(u.R[0]))}</b> <span class="of">${esc(u.e.replace('@tp.local',''))}</span></span><span class="ps">${esc(st(u.R.slice().sort((a,b)=>['on','bg','off','old'].indexOf(st(a)[0])-['on','bg','off','old'].indexOf(st(b)[0]))[0])[1])}</span></summary>
+    ${u.R.map(r=>{const s=st(r);return `<div class="itm"><span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${C[s[0]]};margin-right:6px"></i>${esc(r.device||'устройство неизвестно')}<br><small class="of">${esc(s[1])} · экран: ${esc(PG[r.page]||r.page||'—')} · версия ${r.ver||'—'} · вход ${new Date(r.since).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span></div>`}).join('')}</details>`).join('')||'<p class="of" style="padding:10px 0">Отметок пока нет: они появятся, когда пользователи откроют приложение версии 94.</p>'}</div></div>
+  <p class="note">Зелёный — приложение открыто на экране (отметка за последние 75 с). Жёлтый — свернул в последние 10 минут. Серый — давно не заходил. Красный — этот вход отключён, потому что аккаунт открыли на другом устройстве.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ddby]');if(!b)return;e.preventDefault();localStorage.setItem('tp-dd-by',b.dataset.ddby);render()});
 const FULLV=()=>!!cloud.cfg.viewer&&!!(vwOf(cloud.cfg.email)||{}).full;   // просмотровый вход «как у СВ» (Ренат, Leonid 25.12): всё + «Смотреть как»
 function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть как»: на время расчёта вернуть данные СВ
@@ -768,7 +805,7 @@ $('lForm').addEventListener('submit',async e=>{
   if(!email||!pass){$('l_msg').textContent='Введите логин и пароль.';return}
   if(!email.includes('@'))email+='@tp.local';   // короткий логин ТП: mustafin → mustafin@tp.local
   $('l_btn').disabled=true;$('l_msg').textContent='Вхожу…';
-  try{cloud.cfg={url:cloud.cfg.url||DEF.url,key:cloud.cfg.key||DEF.key,email,remember:$('l_rem').checked};await cloud.login(email,pass);cloud.fresh=true;try{sessionStorage.setItem('tp-s','1')}catch(_){}$('login').classList.add('hidden');$('l_pass').value='';$('l_msg').textContent='';await sync()}
+  try{cloud.cfg={url:cloud.cfg.url||DEF.url,key:cloud.cfg.key||DEF.key,email,remember:$('l_rem').checked};await cloud.login(email,pass);cloud.fresh=true;try{sessionStorage.setItem('tp-s','1')}catch(_){}$('login').classList.add('hidden');$('l_pass').value='';$('l_msg').textContent='';await sync();ping()}
   catch(e){cloud.cfg.refresh=null;cloud.save();$('l_msg').textContent=e.network?'Нет связи с интернетом.':'Не удалось войти: '+(/invalid login/i.test(e.message)?'неверный логин или пароль':e.message)}
   finally{$('l_btn').disabled=false}
 });
@@ -778,7 +815,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')drawer(false)});
 let view='pf';
 let tpKey=null;
 function setView(v){anPopHide();view=v;for(const b of document.querySelectorAll('#drawer [data-v]'))b.setAttribute('aria-current',b.dataset.v===v||(v==='tp'&&b.dataset.v==='pf'));
-  $('v-pf').classList.toggle('hidden',v!=='pf');$('v-plan').classList.toggle('hidden',v!=='plan');$('v-tp').classList.toggle('hidden',v!=='tp');$('v-pdt').classList.toggle('hidden',v!=='pdt');$('v-price').classList.toggle('hidden',v!=='price');$('v-pdz').classList.toggle('hidden',v!=='pdz');$('v-an').classList.toggle('hidden',v!=='an');$('v-kvp').classList.toggle('hidden',v!=='kvp');$('v-rt').classList.toggle('hidden',v!=='rt');$('v-tt').classList.toggle('hidden',v!=='tt');
+  $('v-pf').classList.toggle('hidden',v!=='pf');$('v-plan').classList.toggle('hidden',v!=='plan');$('v-tp').classList.toggle('hidden',v!=='tp');$('v-pdt').classList.toggle('hidden',v!=='pdt');$('v-price').classList.toggle('hidden',v!=='price');$('v-pdz').classList.toggle('hidden',v!=='pdz');$('v-an').classList.toggle('hidden',v!=='an');$('v-kvp').classList.toggle('hidden',v!=='kvp');$('v-rt').classList.toggle('hidden',v!=='rt');$('v-tt').classList.toggle('hidden',v!=='tt');$('v-dev').classList.toggle('hidden',v!=='dev');
   for(const b of document.querySelectorAll('#tabs [data-t=pf],#tabs [data-t=plan],#tabs [data-t=pdt],#tabs [data-t=pdz]'))b.setAttribute('aria-current',b.dataset.t===v||(v==='tp'&&b.dataset.t==='pf'&&(ME||!tpSub||true)));
   const sub=v==='tp'?!(ME&&!tpSub):(v==='pdt'&&((!!pdtKey&&!ME)||!!pdtPt||pdtW!=null))||(v==='pdz'&&!!pdzKey)||v==='an'||v==='kvp'||v==='rt'||(v==='tt'&&!!ttKey);$('backBtn').classList.toggle('hidden',!sub);$('menuBtn').classList.toggle('hidden',sub);render();window.scrollTo(0,0)}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const t=b.dataset.t;if(t==='more')drawer(true);else if(location.hash==='#'+t)route();else location.hash=t};
@@ -796,7 +833,7 @@ $('tseg').onclick=e=>{const b=e.target.closest('button[data-th]');if(b)thApply(b
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((localStorage.getItem(TH)||'dark')==='auto')thSet('auto')});
 thSet((()=>{try{return localStorage.getItem(TH)||'dark'}catch(e){return 'dark'}})());
 let tpSub=null;
-function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){{const nk=ps[1]||null;if(nk!==pdtKey)pdtQ='';pdtKey=nk}pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;pdtW=ps[2]==='w'?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='an'){setView('an')}else if(ps[0]==='kvp'){kvpKey=ps[1]||null;setView('kvp')}else if(ps[0]==='rt'){rtKey=ps[1]||null;setView('rt')}else if(ps[0]==='tt'){ttKey=ps[1]||null;ttAg=ps[2]||null;setView('tt')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
+function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){{const nk=ps[1]||null;if(nk!==pdtKey)pdtQ='';pdtKey=nk}pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;pdtW=ps[2]==='w'?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='an'){setView('an')}else if(ps[0]==='kvp'){kvpKey=ps[1]||null;setView('kvp')}else if(ps[0]==='rt'){rtKey=ps[1]||null;setView('rt')}else if(ps[0]==='tt'){ttKey=ps[1]||null;ttAg=ps[2]||null;setView('tt')}else if(ps[0]==='dev'&&ADMIN){setView('dev')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
 window.addEventListener('hashchange',route);
 $('backBtn').onclick=()=>{if(history.length>1)history.back();else location.hash='pf'};
 for(const b of document.querySelectorAll('#drawer [data-v]'))b.onclick=()=>{drawer(false);if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
@@ -915,7 +952,7 @@ function renderMain(){
   if(view==='pf')$('ttl').textContent='План/факт';
   renderRest()}
 function renderRest(){
-  for(const [f,n] of [[renderPlan,'План'],[renderTP,'ТП'],[renderPDT,'ПДТ'],[renderPrice,'Прайс'],[renderPDZ,'ПДЗ'],[renderAn,'Анализ'],[renderKvp,'КВП'],[renderRt,'Рейтинг'],[renderTT,'Точки'],[cartFab,'Корзина']])safe(f,n);
+  for(const [f,n] of [[renderPlan,'План'],[renderTP,'ТП'],[renderPDT,'ПДТ'],[renderPrice,'Прайс'],[renderPDZ,'ПДЗ'],[renderAn,'Анализ'],[renderKvp,'КВП'],[renderRt,'Рейтинг'],[renderTT,'Точки'],[renderDev,'Разработчик'],[cartFab,'Корзина']])safe(f,n);
 }
 function safe(f,n){f.failed=0;try{f()}catch(e){f.failed=1;console.error(e);status('Ошибка в разделе «'+n+'»: '+e.message+'. Нажмите «Обновить данные».')}}
 function calc(r,x){                               // все показатели ТП относительно плана
@@ -1763,7 +1800,7 @@ function bookReport(){                           // главный источн�
 function start(){cur=bookReport()||reports[0]||null;render()}
 let ss='';try{ss=sessionStorage.getItem('tp-s')||''}catch(_){}
 if(cloud.cfg.remember===false&&!ss){cloud.cfg.refresh=null;cloud.cfg.access=null;cloud.save()}
-ADMIN=!!cloud.cfg.admin;VIEWER=!!cloud.cfg.viewer;useLocal();route();status();asFill();if(cloud.on())sync();else showLogin();
+ADMIN=!!cloud.cfg.admin;VIEWER=!!cloud.cfg.viewer;useLocal();route();status();asFill();if(cloud.on()){sync();setTimeout(()=>ping(),4000)}else showLogin();
 $('l_eye').onclick=()=>{const i=$('l_pass');const on=i.type==='password';i.type=on?'text':'password';$('l_eye').setAttribute('aria-pressed',on);$('l_eye').setAttribute('aria-label',on?'Скрыть пароль':'Показать пароль');$('l_eye').querySelector('.sl').style.display=on?'none':''};
 if(window.Android&&Android.ready)Android.ready();
 }
