@@ -642,7 +642,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=88;
+const APPV=89;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -721,6 +721,7 @@ function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can(
   $('asList').innerHTML=`<div class="as-grid">${it('','Я — супервайзер','все данные','#4f8bff','СВ')}</div><h4>Торговые представители</h4><div class="as-grid">${TEAM_ALL.map(t=>it(t[0],t[0].split(' ')[0],t[1],'#3ddc97',ini(t[2]||t[0]))).join('')}</div><h4>Руководители</h4><div class="as-grid">${Object.entries(VIEWERS).filter(([e])=>e!==cloud.cfg.email).map(([e,v])=>it('@'+e,v.n,VW_NOTE[e]||'полный вид','#a07cff')).join('')}</div>`}
 function asSheet(on){$('asSheet').classList.toggle('hidden',!on);if(on){asFill();drawer(false)}}
 let LOGINS=[];
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ddby]');if(!b)return;e.preventDefault();localStorage.setItem('tp-dd-by',b.dataset.ddby);render()});
 const FULLV=()=>!!cloud.cfg.viewer&&!!(vwOf(cloud.cfg.email)||{}).full;   // просмотровый вход «как у СВ» (Ренат, Leonid 25.12): всё + «Смотреть как»
 function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть как»: на время расчёта вернуть данные СВ
   const sv={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL};
@@ -936,7 +937,14 @@ function dayDiff(r,a){                            // «последние зая
   const pts=[];for(const c of new Set([...Object.keys(A),...Object.keys(B)])){const I=A[c]||{},J=B[c]||{};let ds=0,dl=0;const its=[];
     for(const it of new Set([...Object.keys(I),...Object.keys(J)])){const u=I[it]||[0,0,0],w=J[it]||[0,0,0];const dq=u[0]-w[0],d1=u[1]-w[1],d2=u[2]-w[2];if(Math.abs(d1)<1&&!dq)continue;ds+=d1;dl+=d2;its.push([it,dq,d1,hasL?d2:null])}
     if(its.length)pts.push({c,ds,dl:hasL?dl:null,its:its.sort((p,q)=>q[2]-p[2])})}
-  return {pat,at:rr.at,ds:x.s-xp.s,dv:(x.v||0)-(xp.v||0),pts:pts.sort((p,q)=>q.ds-p.ds)}}
+  const flatK=D=>{const o={};for(const [c,C] of Object.entries(D||{}))for(const [b,K] of Object.entries(C))for(const G of Object.values(K))for(const [it,z] of Object.entries(G)){const P=(o[b]||(o[b]={}));const y=(P[c]||(P[c]={}))[it]||(P[c][it]=[0,0,0]);y[0]+=z[0];y[1]+=z[1];y[2]+=z[3]||0}return o};
+  const AK=flatK(x.d),BK=flatK(xp.d);const ctrs=[];
+  for(const b of new Set([...Object.keys(AK),...Object.keys(BK)])){const PA=AK[b]||{},PB=BK[b]||{};let cs=0,cl=0;const cp=[];
+    for(const c of new Set([...Object.keys(PA),...Object.keys(PB)])){const I=PA[c]||{},J=PB[c]||{};let ds=0,dl=0;const its=[];
+      for(const it of new Set([...Object.keys(I),...Object.keys(J)])){const u=I[it]||[0,0,0],w=J[it]||[0,0,0];const dq=u[0]-w[0],d1=u[1]-w[1],d2=u[2]-w[2];if(Math.abs(d1)<1&&!dq)continue;ds+=d1;dl+=d2;its.push([it,dq,d1,hasL?d2:null])}
+      if(its.length){cp.push({c,ds,dl:hasL?dl:null,its:its.sort((p,q)=>q[2]-p[2])});cs+=ds;cl+=dl}}
+    if(cp.length)ctrs.push({b,ds:cs,dl:hasL?cl:null,pts:cp.sort((p,q)=>q.ds-p.ds)})}
+  return {pat,at:rr.at,ds:x.s-xp.s,dv:(x.v||0)-(xp.v||0),pts:pts.sort((p,q)=>q.ds-p.ds),ctrs:ctrs.sort((p,q)=>q.ds-p.ds)}}
 const dDay=t=>{const d=new Date(t);return ['вс','пн','вт','ср','чт','пт','сб'][d.getDay()]+' '+d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})};
 const sgn=(v,f)=>(v>0?'+':v<0?'−':'')+f(Math.abs(v));
 function foldSt(){try{return JSON.parse(localStorage.getItem('tp-fold')||'{}')}catch(e){return {}}}
@@ -960,10 +968,12 @@ function ddHtml(r,x){const dd=r.nofact?null:dayDiff(r,x.a);if(!dd)return '';
   const row=o=>`<details class="dd-pt"><summary><span class="pn">${esc(cname(o.c))}<span class="dd-it">${o.its.length} поз.: ${it(o)}${o.its.filter(z=>z[2]>0).length>4?' …':''}</span></span><span class="ps"><b class="pct ${o.ds<0?'low':'hi'}">${sgn(o.ds,v=>money(v))}</b>${o.dl?`<small class="pl">${sgn(o.dl,ltr)}</small>`:''}</span><span class="chev">›</span></summary>
     <div class="dd-its">${o.its.map(z=>`<div class="itm"><span>${nmI(z[0])}</span><span class="iq">${z[1]?sgn(z[1],fmt)+' шт':''}${z[3]?`<small class="pl">${sgn(z[3],ltr)}</small>`:''}</span><span class="is pct ${z[2]<0?'low':''}">${sgn(z[2],v=>money(v))}</span></div>`).join('')}
     <button type="button" class="pt-row dd-open" data-cl="${esc(o.c)}"><span class="pn of">Все покупки точки за месяц</span><span></span><span class="chev">›</span></button></div></details>`;
-  const cl=localStorage.getItem('tp-dd-closed')==='1';
+  const cl=localStorage.getItem('tp-dd-closed')==='1';const byP=localStorage.getItem('tp-dd-by')==='p';
+  const ctrV=dd.ctrs.map(k=>`<details class="dd-ct pk"><summary><span class="ln"><span><b>${esc(k.b)}</b> <span class="of">${k.pts.filter(o=>o.ds>0).length} точ.</span></span><em class="pct ${k.ds<0?'low':'hi'}">${sgn(k.ds,v=>money(v))}${k.dl?` · ${sgn(k.dl,ltr)}`:''}</em></span></summary><div>${k.pts.map(row).join('')}</div></details>`).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>';
+  const tabs=`<div class="seg dd-by" role="group" aria-label="Группировка"><button type="button" data-ddby="c" aria-pressed="${!byP}">По контрактам</button><button type="button" data-ddby="p" aria-pressed="${byP}">По точкам</button></div>`;
   return `<details class="sec dd-box"${cl?'':' open'}><summary><h2 class="ch2"><span>Последние заявки <span class="dd-tg">${cl?'▸ развернуть':'▾ свернуть'}</span></span><span class="of">с ${dDay(dd.pat)} по ${dDay(dd.at)} · <b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}</b></span></h2></summary><div class="glass">
     <div class="dd-h"><span>Прирост факта</span><b class="pct ${dd.ds<0?'low':'hi'}">${sgn(dd.ds,v=>money(v))}${dd.dv?` · ${sgn(dd.dv,ltr)}`:''}</b><span class="of">${up.length} точек с новыми отгрузками${dn.length?`, ${dn.length} с возвратом/корректировкой`:''}</span></div>
-    ${up.map(row).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>'}${dn.length?`<details class="pk"><summary><span class="ln"><span><b>Возвраты и корректировки</b></span><em class="pct low">${dn.length}</em></span></summary><div>${dn.map(row).join('')}</div></details>`:''}</div>
+    ${tabs}${!byP?ctrV:(up.map(row).join('')||'<p class="of" style="padding:10px 0">Новых отгрузок нет</p>')}${byP&&dn.length?`<details class="pk"><summary><span class="ln"><span><b>Возвраты и корректировки</b></span><em class="pct low">${dn.length}</em></span></summary><div>${dn.map(row).join('')}</div></details>`:''}</div>
     <p class="note">Разница между выгрузкой 1С за ${dDay(dd.at)} и прошлой выгрузкой за ${dDay(dd.pat)}.</p></details>`}
 function tpCard(x,r){
   const c=calc(r,x);const ch=teamOf(x.a);const dd=r.nofact?null:dayDiff(r,x.a);
