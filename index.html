@@ -470,7 +470,7 @@ let reports=[], cur=null, plans={}, sortBy='s', open=null, pending=null;
 let ME=null, ADMIN=false, VIEWAS=null, SVS=null, VIEWER=false;
 // временные логины «как у СВ» (только просмотр): данные им раздаёт приложение СВ через tp_data; pin — закреплённая версия приложения
 // lim — урезанный набор: видит только разделы из BASE_FEATS (всё, что было на v57); новые разделы ему не показываются и их данные ему не отдаются
-const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',full:1},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
+const VIEWERS={'chief@tp.local':{n:'Шеф',lim:1},'renat@tp.local':{n:'Ренат',full:1},'andrey@tp.local':{n:'Андрей',full:1,dev:1},'ilya@tp.local':{n:'Илья',grp:['мустафин никита']},'shakhova@tp.local':{n:'Шахова Анна',grp:kB,sv:1},'ruslan@tp.local':{n:'Руслан',grp:['жубанова бейбиткун','антонова дарья','козел елена','нургазиева венера','корытин денис','лаура кульсары']}};const VW_AGENT='@СВ';
 const BASE_FEATS=new Set(['home','plan','pdt','pdz','an','price','tp','dd']);
 const vwOf=e=>VIEWERS[(e||'').toLowerCase()]||null;
 let VIEW_EMAIL=null;
@@ -640,7 +640,7 @@ function savePlans(){clearTimeout(planTimer);planTimer=setTimeout(async()=>{
 
 /* ---------- cloud (Supabase) ---------- */
 function fetchT(u,o,ms=25000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);return fetch(u,{...o,signal:c.signal}).finally(()=>clearTimeout(t))}
-const APPV=95;
+const APPV=96;
 const CS='tp-cloud-v1';
 const DEF={url:'https://tboftyqiivserxjoeyoa.supabase.co',key:'sb_publishable_RYTik7IifH2MxDEYPWn8bQ_o-Sk9Hky'};
 const cloud=({
@@ -711,8 +711,8 @@ function viewAs(agent,keep){                         // СВ: показать �
   if(agent[0]==='@'){const em=agent.slice(1),v=vwOf(em);if(!v)return;const d=svSnap(em);VIEWAS=agent;VIEW_EMAIL=em;$('asTxt').textContent='Вид: '+v.n;$('asBar').classList.remove('hidden');RT_TP=null;ME=null;useTP(d);asFill();if(!keep)location.hash='';route();render();return}
   const d=sliceFor(agent);if(!d){status('Нет данных для '+agent);return}
   VIEWAS=agent;$('asTxt').textContent='Вид ТП: '+short(d.me);$('asBar').classList.remove('hidden');useTP(d);asFill();if(keep){route();render()}else location.hash='tp/'+encodeURIComponent(key(d.me))}
-const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'как у СВ','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
-function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}{const d=$('nDev');if(d)d.classList.toggle('hidden',!ADMIN||!!VIEWAS)}const AS=ADMIN||FULLV();$('asBox').classList.toggle('hidden',!AS);if(!AS)return;
+const VW_NOTE={'chief@tp.local':'урезанный вид','ruslan@tp.local':'группа Бахус, 6 ТП','renat@tp.local':'как у СВ','andrey@tp.local':'как у СВ + Разработчик','ilya@tp.local':'только Мустафин','shakhova@tp.local':'СВ, своя команда'};
+function asFill(){{const b=$('nTT');if(b)b.classList.toggle('hidden',!!ME||!can('tt'))}{const d=$('nDev');if(d)d.classList.toggle('hidden',!DEVOK()||!!VIEWAS)}const AS=ADMIN||FULLV();$('asBox').classList.toggle('hidden',!AS);if(!AS)return;
   const cv=VIEWAS&&VIEWAS[0]==='@'?vwOf(VIEWAS.slice(1)):null;const ct=VIEWAS&&!cv?TEAM_ALL.find(t=>t[0]===VIEWAS):null;
   $('asCur').textContent=cv?'Вид: '+cv.n:ct?'Вид ТП: '+(ct[2]||ct[0]):'Я — супервайзер (всё)';
   const it=(v,nm,sub,col,av)=>`<button type="button" class="as-it${v===''?' me':''}" data-as="${esc(v)}" aria-pressed="${(VIEWAS||'')===v}"><span class="rt-av sm" style="--c:${col}">${esc(av||ini(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${esc(sub)}</small></span></button>`;
@@ -737,7 +737,7 @@ async function devLoad(){try{devRows=await cloud.api('rpc/presence',{method:'POS
 function renderDev(){if(view!=='dev'){clearInterval(devT);devT=0;return}
   $('ttl').textContent='Разработчик';$('sub').textContent='кто в приложении · обновляется каждые 10 с';
   if(!devT){devT=setInterval(devLoad,10000);devLoad()}
-  const el=$('devBody');if(!ADMIN){el.innerHTML='<p class="empty">Раздел только для руководителя.</p>';return}
+  const el=$('devBody');if(!DEVOK()){el.innerHTML='<p class="empty">Раздел только для руководителя.</p>';return}
   if(devErr==='sql'){el.innerHTML='<p class="empty">Нужно один раз выполнить в Supabase файл supabase-presence.sql (он в чате).</p>';return}
   if(devErr){el.innerHTML=`<p class="empty">Не удалось загрузить: ${esc(devErr)}</p>`;return}
   if(!devRows){el.innerHTML='<p class="empty">Загружаю…</p>';return}
@@ -755,7 +755,8 @@ function renderDev(){if(view!=='dev'){clearInterval(devT);devT=0;return}
     ${u.R.map(r=>{const s=st(r);return `<div class="itm"><span><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${C[s[0]]};margin-right:6px"></i>${esc(r.device||'устройство неизвестно')}<br><small class="of">${esc(s[1])} · экран: ${esc(PG[r.page]||r.page||'—')} · версия ${r.ver||'—'} · вход ${new Date(r.since).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></span></div>`}).join('')}</details>`).join('')||'<p class="of" style="padding:10px 0">Отметок пока нет: они появятся, когда пользователи откроют приложение версии 94.</p>'}</div></div>
   <p class="note">Зелёный — приложение открыто на экране (отметка за последние 75 с). Жёлтый — свернул в последние 10 минут. Серый — давно не заходил. Красный — этот вход отключён, потому что аккаунт открыли на другом устройстве.</p>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ddby]');if(!b)return;e.preventDefault();localStorage.setItem('tp-dd-by',b.dataset.ddby);render()});
-const FULLV=()=>!!cloud.cfg.viewer&&!!(vwOf(cloud.cfg.email)||{}).full;   // просмотровый вход «как у СВ» (Ренат, Leonid 25.12): всё + «Смотреть как»
+const FULLV=()=>!!cloud.cfg.viewer&&!!(vwOf(cloud.cfg.email)||{}).full;
+const DEVOK=()=>ADMIN||FULLV()&&!!(vwOf(cloud.cfg.email)||{}).dev;   // раздел «Разработчик»: СВ и входы с dev:1 (база проверяет app_devs)   // просмотровый вход «как у СВ» (Ренат, Leonid 25.12): всё + «Смотреть как»
 function asBase(fn){if(!SVS)return fn();   // открыт «Смотреть как»: на время расчёта вернуть данные СВ
   const sv={plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG,TEAM,cur,VIEWER,ME,VIEW_EMAIL};
   ({plans,reports,pdts,pdzs,prices,ans,kvps,plan2s,dayss,RTG}=SVS);TEAM=TEAM_ALL.slice();VIEWER=false;ME=null;VIEW_EMAIL=null;cur=bookReport()||reports[0]||null;
@@ -833,7 +834,7 @@ $('tseg').onclick=e=>{const b=e.target.closest('button[data-th]');if(b)thApply(b
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if((localStorage.getItem(TH)||'dark')==='auto')thSet('auto')});
 thSet((()=>{try{return localStorage.getItem(TH)||'dark'}catch(e){return 'dark'}})());
 let tpSub=null;
-function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){{const nk=ps[1]||null;if(nk!==pdtKey)pdtQ='';pdtKey=nk}pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;pdtW=ps[2]==='w'?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='an'){setView('an')}else if(ps[0]==='kvp'){kvpKey=ps[1]||null;setView('kvp')}else if(ps[0]==='rt'){rtKey=ps[1]||null;setView('rt')}else if(ps[0]==='tt'){ttKey=ps[1]||null;ttAg=ps[2]||null;setView('tt')}else if(ps[0]==='dev'&&ADMIN){setView('dev')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
+function route(){const ps=location.hash.slice(1).split('/').map(z=>{try{return decodeURIComponent(z)}catch(e){return z}});if(ME){const k=key(ME);if(!ps[0]||ps[0]==='pf'||(ps[0]==='tp'&&ps[1]!==k)){ps[0]='tp';ps[1]=k;ps.length=2}if(ps[0]==='pdt'&&!ps[1])ps[1]=k}if(ps[0]==='tp'){tpKey=ps[1]||'';tpSub=ps[2]?{t:ps[2],v:ps.slice(3).join('/')}:null;setView('tp')}else if(ps[0]==='pdt'){{const nk=ps[1]||null;if(nk!==pdtKey)pdtQ='';pdtKey=nk}pdtPt=ps[2]==='p'&&ps[3]?ps.slice(3).join('/'):null;pdtW=ps[2]==='w'?ps.slice(3).join('/'):null;setView('pdt')}else if(ps[0]==='price'){setView('price')}else if(ps[0]==='an'){setView('an')}else if(ps[0]==='kvp'){kvpKey=ps[1]||null;setView('kvp')}else if(ps[0]==='rt'){rtKey=ps[1]||null;setView('rt')}else if(ps[0]==='tt'){ttKey=ps[1]||null;ttAg=ps[2]||null;setView('tt')}else if(ps[0]==='dev'&&DEVOK()){setView('dev')}else if(ps[0]==='pdz'){pdzKey=ps[1]||null;setView('pdz')}else{tpSub=null;setView(ps[0]==='plan'?'plan':'pf')}}
 window.addEventListener('hashchange',route);
 $('backBtn').onclick=()=>{if(history.length>1)history.back();else location.hash='pf'};
 for(const b of document.querySelectorAll('#drawer [data-v]'))b.onclick=()=>{drawer(false);if(location.hash==='#'+b.dataset.v)route();else location.hash=b.dataset.v};
